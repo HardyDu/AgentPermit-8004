@@ -31,6 +31,42 @@ class TestReceiptEvidence(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Revert data"):
             verify(edited, self.html)
 
+    def test_oracle_checks_revert_arguments_even_when_the_selector_matches(self):
+        edited = copy.deepcopy(self.result)
+        error = edited["scenarios"][3]["steps"][3]["receipt"]["revert"]
+        error["args"][1] = 0
+        error["raw"] = error["raw"][:-1] + "0"
+        with self.assertRaisesRegex(ValueError, "Revert data"):
+            verify(edited, self.html)
+
+    def test_oracle_checks_the_tampered_bytes_actually_changed(self):
+        edited = copy.deepcopy(self.result)
+        row = edited["scenarios"][2]["steps"][0]
+        row["submitted_hash"] = row["permit"]["calldata_hash"]
+        with self.assertRaisesRegex(ValueError, "calldata comparison"):
+            verify(edited, self.html)
+
+    def test_oracle_checks_that_retry_uses_the_original_permit(self):
+        edited = copy.deepcopy(self.result)
+        edited["scenarios"][2]["steps"][1]["permit"]["digest"] = "0x" + "aa" * 32
+        with self.assertRaisesRegex(ValueError, "Unexpected permit"):
+            verify(edited, self.html)
+
+    def test_oracle_checks_two_distinct_approvals(self):
+        edited = copy.deepcopy(self.result)
+        steps = edited["scenarios"][4]["steps"]
+        first = steps[3]["receipt"]["events"][0]["args"]
+        second = steps[5]["receipt"]["events"][0]["args"]
+        second["reviewer"] = first["reviewer"]
+        with self.assertRaisesRegex(ValueError, "distinct approvals"):
+            verify(edited, self.html)
+
+    def test_oracle_checks_emitter_of_transfer_event(self):
+        edited = copy.deepcopy(self.result)
+        edited["scenarios"][0]["steps"][0]["receipt"]["events"][0]["address"] = edited["actors"]["bob"]
+        with self.assertRaisesRegex(ValueError, "Wrong execution emitter"):
+            verify(edited, self.html)
+
     def test_viewer_escapes_nontrusted_text(self):
         edited = copy.deepcopy(self.result)
         edited["scenarios"][0]["steps"][0]["step"] = "<script>alert(1)</script>"

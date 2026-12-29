@@ -1,5 +1,10 @@
 > python -m unittest discover -s demo/tests -v
 test_archived_report_matches_view_and_ledger (test_evidence.TestReceiptEvidence.test_archived_report_matches_view_and_ledger) ... ok
+test_oracle_checks_emitter_of_transfer_event (test_evidence.TestReceiptEvidence.test_oracle_checks_emitter_of_transfer_event) ... ok
+test_oracle_checks_revert_arguments_even_when_the_selector_matches (test_evidence.TestReceiptEvidence.test_oracle_checks_revert_arguments_even_when_the_selector_matches) ... ok
+test_oracle_checks_that_retry_uses_the_original_permit (test_evidence.TestReceiptEvidence.test_oracle_checks_that_retry_uses_the_original_permit) ... ok
+test_oracle_checks_the_tampered_bytes_actually_changed (test_evidence.TestReceiptEvidence.test_oracle_checks_the_tampered_bytes_actually_changed) ... ok
+test_oracle_checks_two_distinct_approvals (test_evidence.TestReceiptEvidence.test_oracle_checks_two_distinct_approvals) ... ok
 test_oracle_reports_a_corrupted_balance (test_evidence.TestReceiptEvidence.test_oracle_reports_a_corrupted_balance) ... ok
 test_oracle_reports_a_wrong_revert_selector (test_evidence.TestReceiptEvidence.test_oracle_reports_a_wrong_revert_selector) ... ok
 test_viewer_escapes_nontrusted_text (test_evidence.TestReceiptEvidence.test_viewer_escapes_nontrusted_text) ... ok
@@ -28,7 +33,7 @@ test_all_struct_hashes_type_hashes_domains_and_digests (test_vectors.TestWireFor
 test_parent_tip_and_calldata_links (test_vectors.TestWireFormat.test_parent_tip_and_calldata_links) ... ok
 
 ----------------------------------------------------------------------
-Ran 27 tests in 3.411s
+Ran 32 tests in 2.966s
 
 OK
 > python -m demo --report .local/demo.json --html .local/demo.html
@@ -109,3 +114,4 @@ All observed results and balance checks passed. Local node stopped.
 Verified all 5 independent scenarios, 22 steps and 16 mined receipts. {'EXECUTED': 5, 'REVERTED': 6, 'DENIED_BEFORE_SIGNATURE': 3, 'SIGNED_ONLY': 3, 'GOVERNANCE': 5}
 > python tools/check_demo.py docs/evidence/M5-demo.json docs/evidence/M5-demo.html
 Verified all 5 independent scenarios, 22 steps and 16 mined receipts. {'EXECUTED': 5, 'REVERTED': 6, 'DENIED_BEFORE_SIGNATURE': 3, 'SIGNED_ONLY': 3, 'GOVERNANCE': 5}
+Rebuilt JSON and HTML match the saved evidence byte for byte.

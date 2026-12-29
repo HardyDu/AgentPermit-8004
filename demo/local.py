@@ -156,24 +156,43 @@ def deploy(rpc: Rpc):
         "--sender",
         deployer,
         "--unlocked",
+        # Some local runs stall waiting for receipts after a batch of unlocked sends.
+        # Confirm each setup transaction before submitting the next dependent call.
+        "--slow",
+        "--no-proxy",
+        "--timeout",
+        "30",
         "--broadcast",
         "--non-interactive",
     ]
-    proc = subprocess.run(
-        cmd,
-        cwd=ROOT,
-        env=environment(),
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        capture_output=True,
-        timeout=220,
-    )
+    try:
+        proc = subprocess.run(
+            cmd,
+            cwd=ROOT,
+            env=environment(),
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            capture_output=True,
+            timeout=220,
+        )
+    except subprocess.TimeoutExpired:
+        raise RuntimeError("Local deployment timed out waiting for Forge. The temporary chain will stop.") from None
     if proc.returncode:
         detail = re.sub(r"0x[0-9a-fA-F]{64,}", "<hex>", proc.stdout + proc.stderr)
         raise RuntimeError("Local deployment failed. " + detail[-1400:])
     log = ROOT / "broadcast/DeployLocal.s.sol/31337/run-latest.json"
-    txs = json.loads(log.read_text(encoding="utf-8"))["transactions"]
+    broadcast = json.loads(log.read_text(encoding="utf-8"))
+    txs = broadcast["transactions"]
+    hashes = {tx["hash"] for tx in txs}
+    require(
+        len(txs) == len(hashes) == 19
+        and None not in hashes
+        and not broadcast["pending"]
+        and len(broadcast["receipts"]) == len(txs)
+        and {r["transactionHash"] for r in broadcast["receipts"]} == hashes,
+        "Expected 19 distinct, confirmed deployment transactions",
+    )
     creates = {
         tx["contractName"]: to_checksum_address(tx["contractAddress"])
         for tx in txs

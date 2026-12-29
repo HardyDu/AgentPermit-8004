@@ -13,6 +13,51 @@ def check(condition, message):
         raise ValueError(message)
 
 
+def check_revert(error, outcome, alice, nonce):
+    # Fixed ABI expectations for these five recorded cases. Do not reuse the decoder under test.
+    selector, args = {
+        "NonceAlreadyUsed": ("0xe90aded4", [alice, nonce]),
+        "CalldataHashMismatch": ("0xcb8a4609", []),
+        "CapabilityRevoked": ("0x9c3b727b", [0, 1]),
+        "AuthVersionMismatch": ("0x872ae3c0", [0]),
+        "CapabilityPaused": ("0x08d30bbd", [0, 1]),
+    }[outcome]
+    words = [int(v, 16) if isinstance(v, str) else v for v in args]
+    raw = selector + "".join(f"{word:064x}" for word in words)
+    check(
+        error == dict(error=outcome, args=args, selector=selector, raw=raw, source="eth_call at parent block"),
+        "Revert data does not match the expected error and arguments",
+    )
+
+
+def check_governance(case_name, row, registry, alice, index, reviewers):
+    expected = {
+        "selective_revocation": [
+            ("alice", ["CapabilityRevoked"]),
+            ("alice", ["CapabilityReauthorized"]),
+        ],
+        "pause_and_recovery": [
+            ("guardian", ["CapabilityPaused"]),
+            ("reviewerA", ["ReviewSubmitted"]),
+            ("reviewerB", ["ReviewSubmitted", "CapabilityRecovered"]),
+        ],
+    }
+    actor, names = expected[case_name][index]
+    events = row["receipt"]["events"]
+    check(row["actor"] == actor and [e["event"] for e in events] == names, "Governance sequence")
+    for event in events:
+        args = event["args"]
+        check(event["address"] == registry, "Wrong governance emitter")
+        check(args["agentId"] == 0 and args["capabilityId"] == 1, "Wrong governance scope")
+        if actor == "alice":
+            check(args["owner"] == alice and args["version"] == index + 1, "Wrong grant version")
+        else:
+            check(args["round"] == 1, "Wrong review round")
+        if event["event"] == "ReviewSubmitted":
+            check(args["passed"] is True and args["reviewer"] not in reviewers, "Expected distinct approvals")
+            reviewers.add(args["reviewer"])
+
+
 class HTMLAudit(HTMLParser):
     def __init__(self):
         super().__init__()
@@ -74,6 +119,8 @@ def verify(report, html):
     }
     check(len(report["scenarios"]) == len(expected) and cases.keys() == expected.keys(), "Missing scenario")
     counts = Counter()
+    alice = report["actors"]["alice"]
+    deployment = report["deployment"]
     for name, (signatures, submitted, governance, decisions) in expected.items():
         case = cases[name]
         check(case["source"] == "fixture", "Unexpected provenance")
@@ -85,6 +132,9 @@ def verify(report, html):
         check(len(case["steps"]) == len(decisions), "Unexpected step count")
         prior = dict(alice_usdc=500_000_000, bob_usdc=0, other_usdc=0, alice_weth=0)
         used = set()
+        issued = {}
+        reviewers = set()
+        governed = 0
         sent = 0
         signed = 0
         for row, outcome in zip(case["steps"], decisions):
@@ -99,6 +149,16 @@ def verify(report, html):
             signed += row["signed"]
             reason = row.get("reason") or (tx or {}).get("revert", {}).get("error", status)
             check(reason == outcome, f"Unexpected decision {name}: {reason}")
+            if row["signed"]:
+                check(number == 17 + len(issued) and row["signed"] == 1, "Nonce allocation")
+                issued[number] = row["permit"]
+            if status in ("EXECUTED", "REVERTED", "SIGNED_ONLY"):
+                permit = row["permit"]
+                check(issued.get(number) == permit and permit["nonce"] == number, "Unexpected permit")
+                check(permit["value"] == 40_000_000, "Unexpected permit amount")
+                if row["submitted"]:
+                    changed = row["submitted_hash"] != permit["calldata_hash"]
+                    check(changed == (outcome == "CalldataHashMismatch"), "Unexpected calldata comparison")
             if tx:
                 check(re.fullmatch("0x[0-9a-f]{64}", tx["hash"]) and tx["gasUsed"] > 0, "Missing receipt")
                 check(tx["status"] == int(status != "REVERTED"), "Receipt status")
@@ -108,6 +168,10 @@ def verify(report, html):
                 used.add(number)
                 events = tx["events"]
                 check(len(events) == 2 and events[1]["event"] == "PermitExecuted", "Execution events")
+                check(
+                    [event["address"] for event in events] == [deployment["vault"], deployment["gateway"]],
+                    "Wrong execution emitter",
+                )
                 check(events[1]["args"]["nonce"] == number, "Emitted nonce")
                 check(events[1]["args"]["owner"] == report["actors"]["alice"], "Wrong funds owner")
                 check(events[1]["args"]["value"] == 40_000_000, "Unexpected payment")
@@ -122,14 +186,16 @@ def verify(report, html):
                 check(not tx and not row["signed"] and not row["submitted"], "Denied request had effects")
             elif status == "REVERTED":
                 check(not tx["events"] and row["submitted"] == 1, "Revert evidence")
-                check(tx["revert"]["raw"].startswith(tx["revert"]["selector"]), "Revert data")
+                check_revert(tx["revert"], outcome, alice, number)
             elif status == "GOVERNANCE":
                 check(tx and tx["events"] and row["governance_submitted"] == 1, "Missing governance log")
+                check_governance(name, row, deployment["registry"], alice, governed, reviewers)
+                governed += 1
             else:
                 check(status == "SIGNED_ONLY" and not tx and row["signed"] == 1, "Unexpected submission")
             check(after["balances"] == prior and after["executor_tx_count"] == sent, "Incorrect settlement")
             check(after["nonce"] == number and after["used"] == (number in used), "Wrong nonce state")
-        check(sent == submitted and signed == signatures, "Activity count mismatch")
+        check(sent == submitted and signed == signatures and governed == governance, "Activity count mismatch")
     check(
         counts == Counter(EXECUTED=5, REVERTED=6, DENIED_BEFORE_SIGNATURE=3, SIGNED_ONLY=3, GOVERNANCE=5),
         "Outcome coverage",

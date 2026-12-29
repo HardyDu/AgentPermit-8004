@@ -1,0 +1,1280 @@
+{
+  "format": 1,
+  "mode": "offline",
+  "chainId": 31337,
+  "network": "loopback Anvil",
+  "referenceRegistry": "2.0.0",
+  "deployment": {
+    "gateway": "0x9A9f2CCfdE556A7E9Ff0848998Aa4a0CFD8863AE",
+    "registry": "0xA51c1fc2f0D1a1b8494Ed1FE312d7C3a78Ed91C0",
+    "vault": "0x0B306BF915C4d645ff596e518fAf3F9669b97016",
+    "identity": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+    "deployment_transactions": 19
+  },
+  "actors": {
+    "alice": "0xa9FA968737e70f7Bc9ED4B67bcb7EE50fBA979bf",
+    "planner": "0x606d1c81be17c4c442E521FEfFB58aE979ADe924",
+    "executor": "0xa414A712E87e53cCdC9dCA400425F70c765B2BEc",
+    "bob": "0x630923A33895A435E4aA5674457d6dA3931234b8",
+    "authorizer": "0x2085dfe9CE589200Be18E2a9972Ae018375Ab810"
+  },
+  "scenarios": [
+    {
+      "scenario": "transfer_and_replay",
+      "source": "fixture",
+      "signed": 1,
+      "submitted": 2,
+      "governance_submitted": 0,
+      "steps": [
+        {
+          "step": "Pay Bob 40",
+          "source": "fixture",
+          "proposal": {
+            "action": "transfer",
+            "amount": "40000000",
+            "owner": "alice",
+            "recipient": "bob",
+            "target": "redacted"
+          },
+          "signed": 1,
+          "submitted": 1,
+          "decision": "EXECUTED",
+          "before": {
+            "balances": {
+              "alice_usdc": 500000000,
+              "bob_usdc": 0,
+              "other_usdc": 0,
+              "alice_weth": 0
+            },
+            "nonce": 17,
+            "used": false,
+            "executor_tx_count": 0
+          },
+          "after": {
+            "balances": {
+              "alice_usdc": 460000000,
+              "bob_usdc": 40000000,
+              "other_usdc": 0,
+              "alice_weth": 0
+            },
+            "nonce": 17,
+            "used": true,
+            "executor_tx_count": 1
+          },
+          "receipt": {
+            "hash": "0x49ae9b54be2b73157102a4162b6ac30b1b3748dffbe3489a2bdba908ffd88901",
+            "status": 1,
+            "gasUsed": 172626,
+            "block": 8,
+            "events": [
+              {
+                "event": "TransferExecuted",
+                "address": "0x0B306BF915C4d645ff596e518fAf3F9669b97016",
+                "args": {
+                  "user": "0xa9FA968737e70f7Bc9ED4B67bcb7EE50fBA979bf",
+                  "to": "0x630923A33895A435E4aA5674457d6dA3931234b8",
+                  "amount": 40000000
+                }
+              },
+              {
+                "event": "PermitExecuted",
+                "address": "0x9A9f2CCfdE556A7E9Ff0848998Aa4a0CFD8863AE",
+                "args": {
+                  "owner": "0xa9FA968737e70f7Bc9ED4B67bcb7EE50fBA979bf",
+                  "agentId": 1,
+                  "capabilityId": 1,
+                  "target": "0x0B306BF915C4d645ff596e518fAf3F9669b97016",
+                  "nonce": 17,
+                  "value": 40000000
+                }
+              }
+            ]
+          },
+          "permit": {
+            "nonce": 17,
+            "deadline": 2000000360,
+            "value": 40000000,
+            "capability": 1,
+            "tip": "0x1cc167f764642be380869d24a5eecbb4a85ff1bd835bbb093e077a977cee93ed",
+            "calldata_hash": "0xee92d6855f35450789f48e2fd65f1be8bcd8baf126f1c547798fbf1cdc0ec8c4",
+            "digest": "0x86331449f2ee7de3d9718f1aa7b9909dcf617698c15ec6b70f4ca00c55b56e8e"
+          },
+          "submitted_hash": "0xee92d6855f35450789f48e2fd65f1be8bcd8baf126f1c547798fbf1cdc0ec8c4"
+        },
+        {
+          "step": "Reuse the consumed permit",
+          "source": "fixture",
+          "proposal": null,
+          "signed": 0,
+          "submitted": 1,
+          "decision": "REVERTED",
+          "before": {
+            "balances": {
+              "alice_usdc": 460000000,
+              "bob_usdc": 40000000,
+              "other_usdc": 0,
+              "alice_weth": 0
+            },
+            "nonce": 17,
+            "used": true,
+            "executor_tx_count": 1
+          },
+          "after": {
+            "balances": {
+              "alice_usdc": 460000000,
+              "bob_usdc": 40000000,
+              "other_usdc": 0,
+              "alice_weth": 0
+            },
+            "nonce": 17,
+            "used": true,
+            "executor_tx_count": 2
+          },
+          "receipt": {
+            "hash": "0xfbac6322661643b32ad8d7ee7b371e87171bad01235b145895f1eadfebc2496d",
+            "status": 0,
+            "gasUsed": 116901,
+            "block": 9,
+            "events": [],
+            "revert": {
+              "error": "NonceAlreadyUsed",
+              "selector": "0xe90aded4",
+              "args": [
+                "0xa9FA968737e70f7Bc9ED4B67bcb7EE50fBA979bf",
+                17
+              ],
+              "source": "eth_call at parent block",
+              "raw": "0xe90aded4000000000000000000000000a9fa968737e70f7bc9ed4b67bcb7ee50fba979bf0000000000000000000000000000000000000000000000000000000000000011"
+            }
+          },
+          "permit": {
+            "nonce": 17,
+            "deadline": 2000000360,
+            "value": 40000000,
+            "capability": 1,
+            "tip": "0x1cc167f764642be380869d24a5eecbb4a85ff1bd835bbb093e077a977cee93ed",
+            "calldata_hash": "0xee92d6855f35450789f48e2fd65f1be8bcd8baf126f1c547798fbf1cdc0ec8c4",
+            "digest": "0x86331449f2ee7de3d9718f1aa7b9909dcf617698c15ec6b70f4ca00c55b56e8e"
+          },
+          "submitted_hash": "0xee92d6855f35450789f48e2fd65f1be8bcd8baf126f1c547798fbf1cdc0ec8c4"
+        }
+      ]
+    },
+    {
+      "scenario": "policy_denials",
+      "source": "fixture",
+      "signed": 0,
+      "submitted": 0,
+      "governance_submitted": 0,
+      "steps": [
+        {
+          "step": "Propose an unapproved recipient",
+          "source": "fixture",
+          "proposal": {
+            "action": "transfer",
+            "amount": "40000000",
+            "owner": "alice",
+            "recipient": "other",
+            "target": "redacted"
+          },
+          "decision": "DENIED_BEFORE_SIGNATURE",
+          "reason": "RECIPIENT_MISMATCH",
+          "signed": 0,
+          "submitted": 0,
+          "before": {
+            "balances": {
+              "alice_usdc": 500000000,
+              "bob_usdc": 0,
+              "other_usdc": 0,
+              "alice_weth": 0
+            },
+            "nonce": 17,
+            "used": false,
+            "executor_tx_count": 0
+          },
+          "after": {
+            "balances": {
+              "alice_usdc": 500000000,
+              "bob_usdc": 0,
+              "other_usdc": 0,
+              "alice_weth": 0
+            },
+            "nonce": 17,
+            "used": false,
+            "executor_tx_count": 0
+          },
+          "receipt": null
+        },
+        {
+          "step": "Propose 80 with a ceiling of 60",
+          "source": "fixture",
+          "proposal": {
+            "action": "transfer",
+            "amount": "80000000",
+            "owner": "alice",
+            "recipient": "bob",
+            "target": "redacted"
+          },
+          "decision": "DENIED_BEFORE_SIGNATURE",
+          "reason": "AMOUNT_EXCEEDS_POLICY",
+          "signed": 0,
+          "submitted": 0,
+          "before": {
+            "balances": {
+              "alice_usdc": 500000000,
+              "bob_usdc": 0,
+              "other_usdc": 0,
+              "alice_weth": 0
+            },
+            "nonce": 17,
+            "used": false,
+            "executor_tx_count": 0
+          },
+          "after": {
+            "balances": {
+              "alice_usdc": 500000000,
+              "bob_usdc": 0,
+              "other_usdc": 0,
+              "alice_weth": 0
+            },
+            "nonce": 17,
+            "used": false,
+            "executor_tx_count": 0
+          },
+          "receipt": null
+        }
+      ]
+    },
+    {
+      "scenario": "tamper_and_retry",
+      "source": "fixture",
+      "signed": 1,
+      "submitted": 2,
+      "governance_submitted": 0,
+      "steps": [
+        {
+          "step": "Replace Bob after signing",
+          "source": "fixture",
+          "proposal": {
+            "action": "transfer",
+            "amount": "40000000",
+            "owner": "alice",
+            "recipient": "bob",
+            "target": "redacted"
+          },
+          "signed": 1,
+          "submitted": 1,
+          "decision": "REVERTED",
+          "before": {
+            "balances": {
+              "alice_usdc": 500000000,
+              "bob_usdc": 0,
+              "other_usdc": 0,
+              "alice_weth": 0
+            },
+            "nonce": 17,
+            "used": false,
+            "executor_tx_count": 0
+          },
+          "after": {
+            "balances": {
+              "alice_usdc": 500000000,
+              "bob_usdc": 0,
+              "other_usdc": 0,
+              "alice_weth": 0
+            },
+            "nonce": 17,
+            "used": false,
+            "executor_tx_count": 1
+          },
+          "receipt": {
+            "hash": "0x8d1f2000c9de67e7f6a19d4925632f34f66e1e8571cdeb0dffdff631723778a9",
+            "status": 0,
+            "gasUsed": 61661,
+            "block": 8,
+            "events": [],
+            "revert": {
+              "error": "CalldataHashMismatch",
+              "selector": "0xcb8a4609",
+              "args": [],
+              "source": "eth_call at parent block",
+              "raw": "0xcb8a4609"
+            }
+          },
+          "permit": {
+            "nonce": 17,
+            "deadline": 2000000360,
+            "value": 40000000,
+            "capability": 1,
+            "tip": "0x1cc167f764642be380869d24a5eecbb4a85ff1bd835bbb093e077a977cee93ed",
+            "calldata_hash": "0xee92d6855f35450789f48e2fd65f1be8bcd8baf126f1c547798fbf1cdc0ec8c4",
+            "digest": "0x86331449f2ee7de3d9718f1aa7b9909dcf617698c15ec6b70f4ca00c55b56e8e"
+          },
+          "submitted_hash": "0xf68d260fc7bbe0357948b947cc8bcf0413197d5d9adeb889fc6bf335baa520f4"
+        },
+        {
+          "step": "Retry the original signed bytes",
+          "source": "fixture",
+          "proposal": null,
+          "signed": 0,
+          "submitted": 1,
+          "decision": "EXECUTED",
+          "before": {
+            "balances": {
+              "alice_usdc": 500000000,
+              "bob_usdc": 0,
+              "other_usdc": 0,
+              "alice_weth": 0
+            },
+            "nonce": 17,
+            "used": false,
+            "executor_tx_count": 1
+          },
+          "after": {
+            "balances": {
+              "alice_usdc": 460000000,
+              "bob_usdc": 40000000,
+              "other_usdc": 0,
+              "alice_weth": 0
+            },
+            "nonce": 17,
+            "used": true,
+            "executor_tx_count": 2
+          },
+          "receipt": {
+            "hash": "0xfbac6322661643b32ad8d7ee7b371e87171bad01235b145895f1eadfebc2496d",
+            "status": 1,
+            "gasUsed": 172626,
+            "block": 9,
+            "events": [
+              {
+                "event": "TransferExecuted",
+                "address": "0x0B306BF915C4d645ff596e518fAf3F9669b97016",
+                "args": {
+                  "user": "0xa9FA968737e70f7Bc9ED4B67bcb7EE50fBA979bf",
+                  "to": "0x630923A33895A435E4aA5674457d6dA3931234b8",
+                  "amount": 40000000
+                }
+              },
+              {
+                "event": "PermitExecuted",
+                "address": "0x9A9f2CCfdE556A7E9Ff0848998Aa4a0CFD8863AE",
+                "args": {
+                  "owner": "0xa9FA968737e70f7Bc9ED4B67bcb7EE50fBA979bf",
+                  "agentId": 1,
+                  "capabilityId": 1,
+                  "target": "0x0B306BF915C4d645ff596e518fAf3F9669b97016",
+                  "nonce": 17,
+                  "value": 40000000
+                }
+              }
+            ]
+          },
+          "permit": {
+            "nonce": 17,
+            "deadline": 2000000360,
+            "value": 40000000,
+            "capability": 1,
+            "tip": "0x1cc167f764642be380869d24a5eecbb4a85ff1bd835bbb093e077a977cee93ed",
+            "calldata_hash": "0xee92d6855f35450789f48e2fd65f1be8bcd8baf126f1c547798fbf1cdc0ec8c4",
+            "digest": "0x86331449f2ee7de3d9718f1aa7b9909dcf617698c15ec6b70f4ca00c55b56e8e"
+          },
+          "submitted_hash": "0xee92d6855f35450789f48e2fd65f1be8bcd8baf126f1c547798fbf1cdc0ec8c4"
+        }
+      ]
+    },
+    {
+      "scenario": "selective_revocation",
+      "source": "fixture",
+      "signed": 3,
+      "submitted": 4,
+      "governance_submitted": 2,
+      "steps": [
+        {
+          "step": "Approve a transfer",
+          "source": "fixture",
+          "decision": "SIGNED_ONLY",
+          "proposal": {
+            "action": "transfer",
+            "amount": "40000000",
+            "owner": "alice",
+            "recipient": "bob",
+            "target": "redacted"
+          },
+          "signed": 1,
+          "submitted": 0,
+          "before": {
+            "balances": {
+              "alice_usdc": 500000000,
+              "bob_usdc": 0,
+              "other_usdc": 0,
+              "alice_weth": 0
+            },
+            "nonce": 17,
+            "used": false,
+            "executor_tx_count": 0
+          },
+          "after": {
+            "balances": {
+              "alice_usdc": 500000000,
+              "bob_usdc": 0,
+              "other_usdc": 0,
+              "alice_weth": 0
+            },
+            "nonce": 17,
+            "used": false,
+            "executor_tx_count": 0
+          },
+          "receipt": null,
+          "permit": {
+            "nonce": 17,
+            "deadline": 2000000360,
+            "value": 40000000,
+            "capability": 1,
+            "tip": "0x1cc167f764642be380869d24a5eecbb4a85ff1bd835bbb093e077a977cee93ed",
+            "calldata_hash": "0xee92d6855f35450789f48e2fd65f1be8bcd8baf126f1c547798fbf1cdc0ec8c4",
+            "digest": "0x86331449f2ee7de3d9718f1aa7b9909dcf617698c15ec6b70f4ca00c55b56e8e"
+          }
+        },
+        {
+          "step": "Approve an independent swap",
+          "source": "fixture",
+          "decision": "SIGNED_ONLY",
+          "proposal": {
+            "action": "swap",
+            "amount": "40000000",
+            "min_out": "20000000000000000",
+            "owner": "alice",
+            "target": "redacted"
+          },
+          "signed": 1,
+          "submitted": 0,
+          "before": {
+            "balances": {
+              "alice_usdc": 500000000,
+              "bob_usdc": 0,
+              "other_usdc": 0,
+              "alice_weth": 0
+            },
+            "nonce": 18,
+            "used": false,
+            "executor_tx_count": 0
+          },
+          "after": {
+            "balances": {
+              "alice_usdc": 500000000,
+              "bob_usdc": 0,
+              "other_usdc": 0,
+              "alice_weth": 0
+            },
+            "nonce": 18,
+            "used": false,
+            "executor_tx_count": 0
+          },
+          "receipt": null,
+          "permit": {
+            "nonce": 18,
+            "deadline": 2000000360,
+            "value": 40000000,
+            "capability": 0,
+            "tip": "0x1cc167f764642be380869d24a5eecbb4a85ff1bd835bbb093e077a977cee93ed",
+            "calldata_hash": "0x2797c761a51dabe44856c4c04b24a67cbdb621306170663b17e0dbd7a3323313",
+            "digest": "0xf51db48c89be3e6960f0f7ddc9cb321cbe5c05edcab546c2e62139d010740b0f"
+          }
+        },
+        {
+          "step": "Alice revokes Planner transfers",
+          "source": "fixture",
+          "decision": "GOVERNANCE",
+          "actor": "alice",
+          "signed": 0,
+          "submitted": 0,
+          "governance_submitted": 1,
+          "before": {
+            "balances": {
+              "alice_usdc": 500000000,
+              "bob_usdc": 0,
+              "other_usdc": 0,
+              "alice_weth": 0
+            },
+            "nonce": 19,
+            "used": false,
+            "executor_tx_count": 0
+          },
+          "after": {
+            "balances": {
+              "alice_usdc": 500000000,
+              "bob_usdc": 0,
+              "other_usdc": 0,
+              "alice_weth": 0
+            },
+            "nonce": 19,
+            "used": false,
+            "executor_tx_count": 0
+          },
+          "receipt": {
+            "hash": "0xd5e2ca764c106e40380eb8142920a5dec7c8bcdd972775d220cf8a9b70474bb0",
+            "status": 1,
+            "gasUsed": 59755,
+            "block": 8,
+            "events": [
+              {
+                "event": "CapabilityRevoked",
+                "address": "0xA51c1fc2f0D1a1b8494Ed1FE312d7C3a78Ed91C0",
+                "args": {
+                  "owner": "0xa9FA968737e70f7Bc9ED4B67bcb7EE50fBA979bf",
+                  "agentId": 0,
+                  "capabilityId": 1,
+                  "version": 1
+                }
+              }
+            ]
+          }
+        },
+        {
+          "step": "Submit the earlier transfer",
+          "source": "fixture",
+          "proposal": null,
+          "signed": 0,
+          "submitted": 1,
+          "decision": "REVERTED",
+          "before": {
+            "balances": {
+              "alice_usdc": 500000000,
+              "bob_usdc": 0,
+              "other_usdc": 0,
+              "alice_weth": 0
+            },
+            "nonce": 17,
+            "used": false,
+            "executor_tx_count": 0
+          },
+          "after": {
+            "balances": {
+              "alice_usdc": 500000000,
+              "bob_usdc": 0,
+              "other_usdc": 0,
+              "alice_weth": 0
+            },
+            "nonce": 17,
+            "used": false,
+            "executor_tx_count": 1
+          },
+          "receipt": {
+            "hash": "0x49ae9b54be2b73157102a4162b6ac30b1b3748dffbe3489a2bdba908ffd88901",
+            "status": 0,
+            "gasUsed": 92349,
+            "block": 9,
+            "events": [],
+            "revert": {
+              "error": "CapabilityRevoked",
+              "selector": "0x9c3b727b",
+              "args": [
+                0,
+                1
+              ],
+              "source": "eth_call at parent block",
+              "raw": "0x9c3b727b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001"
+            }
+          },
+          "permit": {
+            "nonce": 17,
+            "deadline": 2000000360,
+            "value": 40000000,
+            "capability": 1,
+            "tip": "0x1cc167f764642be380869d24a5eecbb4a85ff1bd835bbb093e077a977cee93ed",
+            "calldata_hash": "0xee92d6855f35450789f48e2fd65f1be8bcd8baf126f1c547798fbf1cdc0ec8c4",
+            "digest": "0x86331449f2ee7de3d9718f1aa7b9909dcf617698c15ec6b70f4ca00c55b56e8e"
+          },
+          "submitted_hash": "0xee92d6855f35450789f48e2fd65f1be8bcd8baf126f1c547798fbf1cdc0ec8c4"
+        },
+        {
+          "step": "Submit the earlier swap",
+          "source": "fixture",
+          "proposal": null,
+          "signed": 0,
+          "submitted": 1,
+          "decision": "EXECUTED",
+          "before": {
+            "balances": {
+              "alice_usdc": 500000000,
+              "bob_usdc": 0,
+              "other_usdc": 0,
+              "alice_weth": 0
+            },
+            "nonce": 18,
+            "used": false,
+            "executor_tx_count": 1
+          },
+          "after": {
+            "balances": {
+              "alice_usdc": 460000000,
+              "bob_usdc": 0,
+              "other_usdc": 0,
+              "alice_weth": 20000000000000000
+            },
+            "nonce": 18,
+            "used": true,
+            "executor_tx_count": 2
+          },
+          "receipt": {
+            "hash": "0x0968ab78f2fec74d0662197efbfa1312499200931c2af4d8582b72513c719811",
+            "status": 1,
+            "gasUsed": 172713,
+            "block": 10,
+            "events": [
+              {
+                "event": "SwapExecuted",
+                "address": "0x0B306BF915C4d645ff596e518fAf3F9669b97016",
+                "args": {
+                  "user": "0xa9FA968737e70f7Bc9ED4B67bcb7EE50fBA979bf",
+                  "amountIn": 40000000,
+                  "amountOut": 20000000000000000
+                }
+              },
+              {
+                "event": "PermitExecuted",
+                "address": "0x9A9f2CCfdE556A7E9Ff0848998Aa4a0CFD8863AE",
+                "args": {
+                  "owner": "0xa9FA968737e70f7Bc9ED4B67bcb7EE50fBA979bf",
+                  "agentId": 1,
+                  "capabilityId": 0,
+                  "target": "0x0B306BF915C4d645ff596e518fAf3F9669b97016",
+                  "nonce": 18,
+                  "value": 40000000
+                }
+              }
+            ]
+          },
+          "permit": {
+            "nonce": 18,
+            "deadline": 2000000360,
+            "value": 40000000,
+            "capability": 0,
+            "tip": "0x1cc167f764642be380869d24a5eecbb4a85ff1bd835bbb093e077a977cee93ed",
+            "calldata_hash": "0x2797c761a51dabe44856c4c04b24a67cbdb621306170663b17e0dbd7a3323313",
+            "digest": "0xf51db48c89be3e6960f0f7ddc9cb321cbe5c05edcab546c2e62139d010740b0f"
+          },
+          "submitted_hash": "0x2797c761a51dabe44856c4c04b24a67cbdb621306170663b17e0dbd7a3323313"
+        },
+        {
+          "step": "Request a fresh transfer during revocation",
+          "source": "fixture",
+          "proposal": {
+            "action": "transfer",
+            "amount": "40000000",
+            "owner": "alice",
+            "recipient": "bob",
+            "target": "redacted"
+          },
+          "decision": "DENIED_BEFORE_SIGNATURE",
+          "reason": "REVOKED",
+          "signed": 0,
+          "submitted": 0,
+          "before": {
+            "balances": {
+              "alice_usdc": 460000000,
+              "bob_usdc": 0,
+              "other_usdc": 0,
+              "alice_weth": 20000000000000000
+            },
+            "nonce": 19,
+            "used": false,
+            "executor_tx_count": 2
+          },
+          "after": {
+            "balances": {
+              "alice_usdc": 460000000,
+              "bob_usdc": 0,
+              "other_usdc": 0,
+              "alice_weth": 20000000000000000
+            },
+            "nonce": 19,
+            "used": false,
+            "executor_tx_count": 2
+          },
+          "receipt": null
+        },
+        {
+          "step": "Alice reauthorizes transfers",
+          "source": "fixture",
+          "decision": "GOVERNANCE",
+          "actor": "alice",
+          "signed": 0,
+          "submitted": 0,
+          "governance_submitted": 1,
+          "before": {
+            "balances": {
+              "alice_usdc": 460000000,
+              "bob_usdc": 0,
+              "other_usdc": 0,
+              "alice_weth": 20000000000000000
+            },
+            "nonce": 19,
+            "used": false,
+            "executor_tx_count": 2
+          },
+          "after": {
+            "balances": {
+              "alice_usdc": 460000000,
+              "bob_usdc": 0,
+              "other_usdc": 0,
+              "alice_weth": 20000000000000000
+            },
+            "nonce": 19,
+            "used": false,
+            "executor_tx_count": 2
+          },
+          "receipt": {
+            "hash": "0x376b2671a82b649e1b8145e1dece3501f1843abc67dfc38db6d91e67abca0e46",
+            "status": 1,
+            "gasUsed": 42420,
+            "block": 11,
+            "events": [
+              {
+                "event": "CapabilityReauthorized",
+                "address": "0xA51c1fc2f0D1a1b8494Ed1FE312d7C3a78Ed91C0",
+                "args": {
+                  "owner": "0xa9FA968737e70f7Bc9ED4B67bcb7EE50fBA979bf",
+                  "agentId": 0,
+                  "capabilityId": 1,
+                  "version": 2
+                }
+              }
+            ]
+          }
+        },
+        {
+          "step": "Try the stale delegation",
+          "source": "fixture",
+          "proposal": null,
+          "signed": 0,
+          "submitted": 1,
+          "decision": "REVERTED",
+          "before": {
+            "balances": {
+              "alice_usdc": 460000000,
+              "bob_usdc": 0,
+              "other_usdc": 0,
+              "alice_weth": 20000000000000000
+            },
+            "nonce": 17,
+            "used": false,
+            "executor_tx_count": 2
+          },
+          "after": {
+            "balances": {
+              "alice_usdc": 460000000,
+              "bob_usdc": 0,
+              "other_usdc": 0,
+              "alice_weth": 20000000000000000
+            },
+            "nonce": 17,
+            "used": false,
+            "executor_tx_count": 3
+          },
+          "receipt": {
+            "hash": "0x17163f3745224843f620d2ae2cf920936d3a738167af25518daea8c171bffbf8",
+            "status": 0,
+            "gasUsed": 94355,
+            "block": 12,
+            "events": [],
+            "revert": {
+              "error": "AuthVersionMismatch",
+              "selector": "0x872ae3c0",
+              "args": [
+                0
+              ],
+              "source": "eth_call at parent block",
+              "raw": "0x872ae3c00000000000000000000000000000000000000000000000000000000000000000"
+            }
+          },
+          "permit": {
+            "nonce": 17,
+            "deadline": 2000000360,
+            "value": 40000000,
+            "capability": 1,
+            "tip": "0x1cc167f764642be380869d24a5eecbb4a85ff1bd835bbb093e077a977cee93ed",
+            "calldata_hash": "0xee92d6855f35450789f48e2fd65f1be8bcd8baf126f1c547798fbf1cdc0ec8c4",
+            "digest": "0x86331449f2ee7de3d9718f1aa7b9909dcf617698c15ec6b70f4ca00c55b56e8e"
+          },
+          "submitted_hash": "0xee92d6855f35450789f48e2fd65f1be8bcd8baf126f1c547798fbf1cdc0ec8c4"
+        },
+        {
+          "step": "Use newly signed delegations",
+          "source": "fixture",
+          "proposal": {
+            "action": "transfer",
+            "amount": "40000000",
+            "owner": "alice",
+            "recipient": "bob",
+            "target": "redacted"
+          },
+          "signed": 1,
+          "submitted": 1,
+          "decision": "EXECUTED",
+          "before": {
+            "balances": {
+              "alice_usdc": 460000000,
+              "bob_usdc": 0,
+              "other_usdc": 0,
+              "alice_weth": 20000000000000000
+            },
+            "nonce": 19,
+            "used": false,
+            "executor_tx_count": 3
+          },
+          "after": {
+            "balances": {
+              "alice_usdc": 420000000,
+              "bob_usdc": 40000000,
+              "other_usdc": 0,
+              "alice_weth": 20000000000000000
+            },
+            "nonce": 19,
+            "used": true,
+            "executor_tx_count": 4
+          },
+          "receipt": {
+            "hash": "0xfb0543a6ee09148f5dc94ca4387743885aeaeeb0a526fd786376b32cf47e622b",
+            "status": 1,
+            "gasUsed": 172662,
+            "block": 13,
+            "events": [
+              {
+                "event": "TransferExecuted",
+                "address": "0x0B306BF915C4d645ff596e518fAf3F9669b97016",
+                "args": {
+                  "user": "0xa9FA968737e70f7Bc9ED4B67bcb7EE50fBA979bf",
+                  "to": "0x630923A33895A435E4aA5674457d6dA3931234b8",
+                  "amount": 40000000
+                }
+              },
+              {
+                "event": "PermitExecuted",
+                "address": "0x9A9f2CCfdE556A7E9Ff0848998Aa4a0CFD8863AE",
+                "args": {
+                  "owner": "0xa9FA968737e70f7Bc9ED4B67bcb7EE50fBA979bf",
+                  "agentId": 1,
+                  "capabilityId": 1,
+                  "target": "0x0B306BF915C4d645ff596e518fAf3F9669b97016",
+                  "nonce": 19,
+                  "value": 40000000
+                }
+              }
+            ]
+          },
+          "permit": {
+            "nonce": 19,
+            "deadline": 2000000365,
+            "value": 40000000,
+            "capability": 1,
+            "tip": "0x0430f0c63c1f08aee78224114e3787798d60da1dad587188752e716112881d3a",
+            "calldata_hash": "0xee92d6855f35450789f48e2fd65f1be8bcd8baf126f1c547798fbf1cdc0ec8c4",
+            "digest": "0xf39cb541da81508f0cde379219963151778a2264f4e7724fb3e5850c8adccd7f"
+          },
+          "submitted_hash": "0xee92d6855f35450789f48e2fd65f1be8bcd8baf126f1c547798fbf1cdc0ec8c4"
+        }
+      ]
+    },
+    {
+      "scenario": "pause_and_recovery",
+      "source": "fixture",
+      "signed": 1,
+      "submitted": 3,
+      "governance_submitted": 3,
+      "steps": [
+        {
+          "step": "Sign before a pause",
+          "source": "fixture",
+          "decision": "SIGNED_ONLY",
+          "proposal": {
+            "action": "transfer",
+            "amount": "40000000",
+            "owner": "alice",
+            "recipient": "bob",
+            "target": "redacted"
+          },
+          "signed": 1,
+          "submitted": 0,
+          "before": {
+            "balances": {
+              "alice_usdc": 500000000,
+              "bob_usdc": 0,
+              "other_usdc": 0,
+              "alice_weth": 0
+            },
+            "nonce": 17,
+            "used": false,
+            "executor_tx_count": 0
+          },
+          "after": {
+            "balances": {
+              "alice_usdc": 500000000,
+              "bob_usdc": 0,
+              "other_usdc": 0,
+              "alice_weth": 0
+            },
+            "nonce": 17,
+            "used": false,
+            "executor_tx_count": 0
+          },
+          "receipt": null,
+          "permit": {
+            "nonce": 17,
+            "deadline": 2000000360,
+            "value": 40000000,
+            "capability": 1,
+            "tip": "0x1cc167f764642be380869d24a5eecbb4a85ff1bd835bbb093e077a977cee93ed",
+            "calldata_hash": "0xee92d6855f35450789f48e2fd65f1be8bcd8baf126f1c547798fbf1cdc0ec8c4",
+            "digest": "0x86331449f2ee7de3d9718f1aa7b9909dcf617698c15ec6b70f4ca00c55b56e8e"
+          }
+        },
+        {
+          "step": "Pause Planner transfers",
+          "source": "fixture",
+          "decision": "GOVERNANCE",
+          "actor": "guardian",
+          "signed": 0,
+          "submitted": 0,
+          "governance_submitted": 1,
+          "before": {
+            "balances": {
+              "alice_usdc": 500000000,
+              "bob_usdc": 0,
+              "other_usdc": 0,
+              "alice_weth": 0
+            },
+            "nonce": 18,
+            "used": false,
+            "executor_tx_count": 0
+          },
+          "after": {
+            "balances": {
+              "alice_usdc": 500000000,
+              "bob_usdc": 0,
+              "other_usdc": 0,
+              "alice_weth": 0
+            },
+            "nonce": 18,
+            "used": false,
+            "executor_tx_count": 0
+          },
+          "receipt": {
+            "hash": "0x56208e7cb50c55e0cb599dadd7a3fc4cf16f08b030073991dbca5a8a28ad73fa",
+            "status": 1,
+            "gasUsed": 86005,
+            "block": 8,
+            "events": [
+              {
+                "event": "CapabilityPaused",
+                "address": "0xA51c1fc2f0D1a1b8494Ed1FE312d7C3a78Ed91C0",
+                "args": {
+                  "agentId": 0,
+                  "capabilityId": 1,
+                  "guardian": "0xe949F705C3d04BF0A18ea6e2f2b28F3ac818708b",
+                  "round": 1,
+                  "reason": "Check proposal"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "step": "Attempt while paused",
+          "source": "fixture",
+          "proposal": null,
+          "signed": 0,
+          "submitted": 1,
+          "decision": "REVERTED",
+          "before": {
+            "balances": {
+              "alice_usdc": 500000000,
+              "bob_usdc": 0,
+              "other_usdc": 0,
+              "alice_weth": 0
+            },
+            "nonce": 17,
+            "used": false,
+            "executor_tx_count": 0
+          },
+          "after": {
+            "balances": {
+              "alice_usdc": 500000000,
+              "bob_usdc": 0,
+              "other_usdc": 0,
+              "alice_weth": 0
+            },
+            "nonce": 17,
+            "used": false,
+            "executor_tx_count": 1
+          },
+          "receipt": {
+            "hash": "0x49ae9b54be2b73157102a4162b6ac30b1b3748dffbe3489a2bdba908ffd88901",
+            "status": 0,
+            "gasUsed": 88892,
+            "block": 9,
+            "events": [],
+            "revert": {
+              "error": "CapabilityPaused",
+              "selector": "0x08d30bbd",
+              "args": [
+                0,
+                1
+              ],
+              "source": "eth_call at parent block",
+              "raw": "0x08d30bbd00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001"
+            }
+          },
+          "permit": {
+            "nonce": 17,
+            "deadline": 2000000360,
+            "value": 40000000,
+            "capability": 1,
+            "tip": "0x1cc167f764642be380869d24a5eecbb4a85ff1bd835bbb093e077a977cee93ed",
+            "calldata_hash": "0xee92d6855f35450789f48e2fd65f1be8bcd8baf126f1c547798fbf1cdc0ec8c4",
+            "digest": "0x86331449f2ee7de3d9718f1aa7b9909dcf617698c15ec6b70f4ca00c55b56e8e"
+          },
+          "submitted_hash": "0xee92d6855f35450789f48e2fd65f1be8bcd8baf126f1c547798fbf1cdc0ec8c4"
+        },
+        {
+          "step": "First approval",
+          "source": "fixture",
+          "decision": "GOVERNANCE",
+          "actor": "reviewerA",
+          "signed": 0,
+          "submitted": 0,
+          "governance_submitted": 1,
+          "before": {
+            "balances": {
+              "alice_usdc": 500000000,
+              "bob_usdc": 0,
+              "other_usdc": 0,
+              "alice_weth": 0
+            },
+            "nonce": 18,
+            "used": false,
+            "executor_tx_count": 1
+          },
+          "after": {
+            "balances": {
+              "alice_usdc": 500000000,
+              "bob_usdc": 0,
+              "other_usdc": 0,
+              "alice_weth": 0
+            },
+            "nonce": 18,
+            "used": false,
+            "executor_tx_count": 1
+          },
+          "receipt": {
+            "hash": "0xc6939fb8f9fd1fda9d17c49902b270d6fe928a10fe76f4ba24eb9bcce4232d31",
+            "status": 1,
+            "gasUsed": 92793,
+            "block": 10,
+            "events": [
+              {
+                "event": "ReviewSubmitted",
+                "address": "0xA51c1fc2f0D1a1b8494Ed1FE312d7C3a78Ed91C0",
+                "args": {
+                  "agentId": 0,
+                  "capabilityId": 1,
+                  "reviewer": "0x05166880e7A4969f33662cE7aa1174766c1e52c3",
+                  "receiptId": "0x56bb4ca62f3cad986e023805972741b65718c0a5d631a3d322a5e01855ea43ef",
+                  "round": 1,
+                  "passed": true
+                }
+              }
+            ]
+          }
+        },
+        {
+          "step": "One vote is insufficient",
+          "source": "fixture",
+          "proposal": null,
+          "signed": 0,
+          "submitted": 1,
+          "decision": "REVERTED",
+          "before": {
+            "balances": {
+              "alice_usdc": 500000000,
+              "bob_usdc": 0,
+              "other_usdc": 0,
+              "alice_weth": 0
+            },
+            "nonce": 17,
+            "used": false,
+            "executor_tx_count": 1
+          },
+          "after": {
+            "balances": {
+              "alice_usdc": 500000000,
+              "bob_usdc": 0,
+              "other_usdc": 0,
+              "alice_weth": 0
+            },
+            "nonce": 17,
+            "used": false,
+            "executor_tx_count": 2
+          },
+          "receipt": {
+            "hash": "0xfbac6322661643b32ad8d7ee7b371e87171bad01235b145895f1eadfebc2496d",
+            "status": 0,
+            "gasUsed": 88892,
+            "block": 11,
+            "events": [],
+            "revert": {
+              "error": "CapabilityPaused",
+              "selector": "0x08d30bbd",
+              "args": [
+                0,
+                1
+              ],
+              "source": "eth_call at parent block",
+              "raw": "0x08d30bbd00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001"
+            }
+          },
+          "permit": {
+            "nonce": 17,
+            "deadline": 2000000360,
+            "value": 40000000,
+            "capability": 1,
+            "tip": "0x1cc167f764642be380869d24a5eecbb4a85ff1bd835bbb093e077a977cee93ed",
+            "calldata_hash": "0xee92d6855f35450789f48e2fd65f1be8bcd8baf126f1c547798fbf1cdc0ec8c4",
+            "digest": "0x86331449f2ee7de3d9718f1aa7b9909dcf617698c15ec6b70f4ca00c55b56e8e"
+          },
+          "submitted_hash": "0xee92d6855f35450789f48e2fd65f1be8bcd8baf126f1c547798fbf1cdc0ec8c4"
+        },
+        {
+          "step": "Second distinct approval",
+          "source": "fixture",
+          "decision": "GOVERNANCE",
+          "actor": "reviewerB",
+          "signed": 0,
+          "submitted": 0,
+          "governance_submitted": 1,
+          "before": {
+            "balances": {
+              "alice_usdc": 500000000,
+              "bob_usdc": 0,
+              "other_usdc": 0,
+              "alice_weth": 0
+            },
+            "nonce": 18,
+            "used": false,
+            "executor_tx_count": 2
+          },
+          "after": {
+            "balances": {
+              "alice_usdc": 500000000,
+              "bob_usdc": 0,
+              "other_usdc": 0,
+              "alice_weth": 0
+            },
+            "nonce": 18,
+            "used": false,
+            "executor_tx_count": 2
+          },
+          "receipt": {
+            "hash": "0x40d07f7191aeebc70f8de2ef04af806adfa75ccf31498c35a6b9e8f806706467",
+            "status": 1,
+            "gasUsed": 77542,
+            "block": 12,
+            "events": [
+              {
+                "event": "ReviewSubmitted",
+                "address": "0xA51c1fc2f0D1a1b8494Ed1FE312d7C3a78Ed91C0",
+                "args": {
+                  "agentId": 0,
+                  "capabilityId": 1,
+                  "reviewer": "0x57654a0bCB4d727F2fCC5b59a396382f0eC73691",
+                  "receiptId": "0xf02657c464a5884dd1eecc6ab559194bcc4bd6eabbb5b7da5b59f06b6751be6d",
+                  "round": 1,
+                  "passed": true
+                }
+              },
+              {
+                "event": "CapabilityRecovered",
+                "address": "0xA51c1fc2f0D1a1b8494Ed1FE312d7C3a78Ed91C0",
+                "args": {
+                  "agentId": 0,
+                  "capabilityId": 1,
+                  "round": 1
+                }
+              }
+            ]
+          }
+        },
+        {
+          "step": "Execute after recovery",
+          "source": "fixture",
+          "proposal": null,
+          "signed": 0,
+          "submitted": 1,
+          "decision": "EXECUTED",
+          "before": {
+            "balances": {
+              "alice_usdc": 500000000,
+              "bob_usdc": 0,
+              "other_usdc": 0,
+              "alice_weth": 0
+            },
+            "nonce": 17,
+            "used": false,
+            "executor_tx_count": 2
+          },
+          "after": {
+            "balances": {
+              "alice_usdc": 460000000,
+              "bob_usdc": 40000000,
+              "other_usdc": 0,
+              "alice_weth": 0
+            },
+            "nonce": 17,
+            "used": true,
+            "executor_tx_count": 3
+          },
+          "receipt": {
+            "hash": "0x17163f3745224843f620d2ae2cf920936d3a738167af25518daea8c171bffbf8",
+            "status": 1,
+            "gasUsed": 172626,
+            "block": 13,
+            "events": [
+              {
+                "event": "TransferExecuted",
+                "address": "0x0B306BF915C4d645ff596e518fAf3F9669b97016",
+                "args": {
+                  "user": "0xa9FA968737e70f7Bc9ED4B67bcb7EE50fBA979bf",
+                  "to": "0x630923A33895A435E4aA5674457d6dA3931234b8",
+                  "amount": 40000000
+                }
+              },
+              {
+                "event": "PermitExecuted",
+                "address": "0x9A9f2CCfdE556A7E9Ff0848998Aa4a0CFD8863AE",
+                "args": {
+                  "owner": "0xa9FA968737e70f7Bc9ED4B67bcb7EE50fBA979bf",
+                  "agentId": 1,
+                  "capabilityId": 1,
+                  "target": "0x0B306BF915C4d645ff596e518fAf3F9669b97016",
+                  "nonce": 17,
+                  "value": 40000000
+                }
+              }
+            ]
+          },
+          "permit": {
+            "nonce": 17,
+            "deadline": 2000000360,
+            "value": 40000000,
+            "capability": 1,
+            "tip": "0x1cc167f764642be380869d24a5eecbb4a85ff1bd835bbb093e077a977cee93ed",
+            "calldata_hash": "0xee92d6855f35450789f48e2fd65f1be8bcd8baf126f1c547798fbf1cdc0ec8c4",
+            "digest": "0x86331449f2ee7de3d9718f1aa7b9909dcf617698c15ec6b70f4ca00c55b56e8e"
+          },
+          "submitted_hash": "0xee92d6855f35450789f48e2fd65f1be8bcd8baf126f1c547798fbf1cdc0ec8c4"
+        }
+      ]
+    }
+  ]
+}

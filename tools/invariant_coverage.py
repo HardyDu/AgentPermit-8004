@@ -1,4 +1,5 @@
 """Count actual model transitions across every sequence, independently of handler dispatches."""
+
 import csv
 import os
 from pathlib import Path
@@ -6,8 +7,18 @@ import re
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-COLUMNS = ("successes", "denials", "rollbacks", "replays", "toggles", "pauses",
-           "failed_reviews", "approvals", "recoveries", "shutdowns")
+COLUMNS = (
+    "successes",
+    "denials",
+    "rollbacks",
+    "replays",
+    "toggles",
+    "pauses",
+    "failed_reviews",
+    "approvals",
+    "recoveries",
+    "shutdowns",
+)
 
 
 def main():
@@ -15,9 +26,22 @@ def main():
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text("", encoding="ascii")
     env = {**os.environ, "FOUNDRY_PROFILE": "metrics", "AGENTPERMIT_RECORD_COUNTERS": "true"}
-    result = subprocess.run(["forge", "test", "--match-test", "^invariant_LedgerAndAuthorityMatchIndependentModel",
-                             "--threads", "1", "-vv"], cwd=ROOT, env=env, encoding="utf-8",
-                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    result = subprocess.run(
+        [
+            "forge",
+            "test",
+            "--match-test",
+            "^invariant_LedgerAndAuthorityMatchIndependentModel",
+            "--threads",
+            "1",
+            "-vv",
+        ],
+        cwd=ROOT,
+        env=env,
+        encoding="utf-8",
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+    )
     print(result.stdout.encode("ascii", "replace").decode("ascii"))
     result.check_returncode()
     with target.open(encoding="ascii", newline="") as stream:
@@ -29,9 +53,11 @@ def main():
         raise RuntimeError(f"Expected one complete record per sequence, got {len(rows)}")
     totals = dict(zip(COLUMNS, map(sum, zip(*rows))))
     dispatch = dict(re.findall(r"GatewayHandler\s*\|\s*(\w+)\s*\|\s*(\d+)", result.stdout))
-    if (sum(map(int, dispatch.values())) != 4096
-            or int(dispatch["attempt"]) != totals["successes"] + totals["denials"]
-            or int(dispatch["failAtVault"]) != totals["rollbacks"]):
+    if (
+        sum(map(int, dispatch.values())) != 4096
+        or int(dispatch["attempt"]) != totals["successes"] + totals["denials"]
+        or int(dispatch["failAtVault"]) != totals["rollbacks"]
+    ):
         raise RuntimeError("Sequence counts disagree with Forge selector metrics")
     if min(totals.values()) <= 0 or totals["replays"] != totals["successes"]:
         raise RuntimeError(f"Insufficient state coverage: {totals}")

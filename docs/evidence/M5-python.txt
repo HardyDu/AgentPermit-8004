@@ -1,0 +1,111 @@
+> python -m unittest discover -s demo/tests -v
+test_archived_report_matches_view_and_ledger (test_evidence.TestReceiptEvidence.test_archived_report_matches_view_and_ledger) ... ok
+test_oracle_reports_a_corrupted_balance (test_evidence.TestReceiptEvidence.test_oracle_reports_a_corrupted_balance) ... ok
+test_oracle_reports_a_wrong_revert_selector (test_evidence.TestReceiptEvidence.test_oracle_reports_a_wrong_revert_selector) ... ok
+test_viewer_escapes_nontrusted_text (test_evidence.TestReceiptEvidence.test_viewer_escapes_nontrusted_text) ... ok
+test_1_to_4_hops_authenticate_independently (test_policy.TestPolicy.test_1_to_4_hops_authenticate_independently) ... ok
+test_altered_or_disconnected_delegation_is_refused (test_policy.TestPolicy.test_altered_or_disconnected_delegation_is_refused) ... ok
+test_each_hop_must_still_be_usable (test_policy.TestPolicy.test_each_hop_must_still_be_usable) ... ok
+test_even_a_signed_child_cannot_enlarge_the_parent_grant (test_policy.TestPolicy.test_even_a_signed_child_cannot_enlarge_the_parent_grant) ... ok
+test_exact_limit_and_minimum_are_inclusive (test_policy.TestPolicy.test_exact_limit_and_minimum_are_inclusive) ... ok
+test_missing_live_state_never_calls_the_signer (test_policy.TestPolicy.test_missing_live_state_never_calls_the_signer) ... ok
+test_no_implicit_conversion_of_money (test_policy.TestPolicy.test_no_implicit_conversion_of_money) ... ok
+test_owner_intent_becomes_exact_transfer_bytes (test_policy.TestPolicy.test_owner_intent_becomes_exact_transfer_bytes) ... ok
+test_short_lifetime_clamps_the_permit_deadline (test_policy.TestPolicy.test_short_lifetime_clamps_the_permit_deadline) ... ok
+test_skip_spent_number_and_reserve_unsubmitted_numbers (test_policy.TestPolicy.test_skip_spent_number_and_reserve_unsubmitted_numbers) ... ok
+test_strict_schema_rejects_missing_extra_or_ambiguous_fields (test_policy.TestPolicy.test_strict_schema_rejects_missing_extra_or_ambiguous_fields) ... ok
+test_transfer_revocation_does_not_affect_existing_swap_scope (test_policy.TestPolicy.test_transfer_revocation_does_not_affect_existing_swap_scope) ... ok
+test_unapproved_account_target_or_capability (test_policy.TestPolicy.test_unapproved_account_target_or_capability) ... ok
+test_wrong_recipient_and_out_of_bounds_request (test_policy.TestPolicy.test_wrong_recipient_and_out_of_bounds_request) ... ok
+test_cloud_and_url_names_do_not_send_requests (test_provider.TestLocalProvider.test_cloud_and_url_names_do_not_send_requests) ... ok
+test_fixture_and_model_use_the_same_policy_and_signature (test_provider.TestLocalProvider.test_fixture_and_model_use_the_same_policy_and_signature) ... ok
+test_malformed_and_duplicate_fields_never_reach_signing (test_provider.TestLocalProvider.test_malformed_and_duplicate_fields_never_reach_signing) ... ok
+test_model_gets_only_public_addresses_and_no_tools_or_authority (test_provider.TestLocalProvider.test_model_gets_only_public_addresses_and_no_tools_or_authority) ... ok
+test_report_omits_untrusted_raw_text (test_provider.TestLocalProvider.test_report_omits_untrusted_raw_text) ... ok
+test_timeout_returns_no_canned_proposal_or_exception_body (test_provider.TestLocalProvider.test_timeout_returns_no_canned_proposal_or_exception_body) ... ok
+test_unrecognized_or_extra_fields_cannot_override_policy (test_provider.TestLocalProvider.test_unrecognized_or_extra_fields_cannot_override_policy) ... ok
+test_all_struct_hashes_type_hashes_domains_and_digests (test_vectors.TestWireFormat.test_all_struct_hashes_type_hashes_domains_and_digests) ... ok
+test_parent_tip_and_calldata_links (test_vectors.TestWireFormat.test_parent_tip_and_calldata_links) ... ok
+
+----------------------------------------------------------------------
+Ran 27 tests in 3.411s
+
+OK
+> python -m demo --report .local/demo.json --html .local/demo.html
+AgentPermit-8004 | offline | Anvil 31337 | reference registry 2.0.0
+
+transfer_and_replay | permits 1 | executor tx 2 | governance tx 0
+  EXECUTED                Pay Bob 40
+    0x49ae9b54be2b73157102a4162b6ac30b1b3748dffbe3489a2bdba908ffd88901 status=1 gas=172626 TransferExecuted, PermitExecuted
+    Alice=460 USDC, Bob=40 USDC, Alice WETH=0, nonce[17]=True
+  REVERTED                Reuse the consumed permit NonceAlreadyUsed
+    0xfbac6322661643b32ad8d7ee7b371e87171bad01235b145895f1eadfebc2496d status=0 gas=116901
+    Alice=460 USDC, Bob=40 USDC, Alice WETH=0, nonce[17]=True
+
+policy_denials | permits 0 | executor tx 0 | governance tx 0
+  DENIED_BEFORE_SIGNATURE Propose an unapproved recipient RECIPIENT_MISMATCH
+    Alice=500 USDC, Bob=0 USDC, Alice WETH=0, nonce[17]=False
+  DENIED_BEFORE_SIGNATURE Propose 80 with a ceiling of 60 AMOUNT_EXCEEDS_POLICY
+    Alice=500 USDC, Bob=0 USDC, Alice WETH=0, nonce[17]=False
+
+tamper_and_retry | permits 1 | executor tx 2 | governance tx 0
+  REVERTED                Replace Bob after signing CalldataHashMismatch
+    0x8d1f2000c9de67e7f6a19d4925632f34f66e1e8571cdeb0dffdff631723778a9 status=0 gas=61661
+    Alice=500 USDC, Bob=0 USDC, Alice WETH=0, nonce[17]=False
+  EXECUTED                Retry the original signed bytes
+    0xfbac6322661643b32ad8d7ee7b371e87171bad01235b145895f1eadfebc2496d status=1 gas=172626 TransferExecuted, PermitExecuted
+    Alice=460 USDC, Bob=40 USDC, Alice WETH=0, nonce[17]=True
+
+selective_revocation | permits 3 | executor tx 4 | governance tx 2
+  SIGNED_ONLY             Approve a transfer
+    Alice=500 USDC, Bob=0 USDC, Alice WETH=0, nonce[17]=False
+  SIGNED_ONLY             Approve an independent swap
+    Alice=500 USDC, Bob=0 USDC, Alice WETH=0, nonce[18]=False
+  GOVERNANCE              Alice revokes Planner transfers
+    0xd5e2ca764c106e40380eb8142920a5dec7c8bcdd972775d220cf8a9b70474bb0 status=1 gas=59755 CapabilityRevoked
+    Alice=500 USDC, Bob=0 USDC, Alice WETH=0, nonce[19]=False
+  REVERTED                Submit the earlier transfer CapabilityRevoked
+    0x49ae9b54be2b73157102a4162b6ac30b1b3748dffbe3489a2bdba908ffd88901 status=0 gas=92349
+    Alice=500 USDC, Bob=0 USDC, Alice WETH=0, nonce[17]=False
+  EXECUTED                Submit the earlier swap
+    0x0968ab78f2fec74d0662197efbfa1312499200931c2af4d8582b72513c719811 status=1 gas=172713 SwapExecuted, PermitExecuted
+    Alice=460 USDC, Bob=0 USDC, Alice WETH=0.02, nonce[18]=True
+  DENIED_BEFORE_SIGNATURE Request a fresh transfer during revocation REVOKED
+    Alice=460 USDC, Bob=0 USDC, Alice WETH=0.02, nonce[19]=False
+  GOVERNANCE              Alice reauthorizes transfers
+    0x376b2671a82b649e1b8145e1dece3501f1843abc67dfc38db6d91e67abca0e46 status=1 gas=42420 CapabilityReauthorized
+    Alice=460 USDC, Bob=0 USDC, Alice WETH=0.02, nonce[19]=False
+  REVERTED                Try the stale delegation AuthVersionMismatch
+    0x17163f3745224843f620d2ae2cf920936d3a738167af25518daea8c171bffbf8 status=0 gas=94355
+    Alice=460 USDC, Bob=0 USDC, Alice WETH=0.02, nonce[17]=False
+  EXECUTED                Use newly signed delegations
+    0xfb0543a6ee09148f5dc94ca4387743885aeaeeb0a526fd786376b32cf47e622b status=1 gas=172662 TransferExecuted, PermitExecuted
+    Alice=420 USDC, Bob=40 USDC, Alice WETH=0.02, nonce[19]=True
+
+pause_and_recovery | permits 1 | executor tx 3 | governance tx 3
+  SIGNED_ONLY             Sign before a pause
+    Alice=500 USDC, Bob=0 USDC, Alice WETH=0, nonce[17]=False
+  GOVERNANCE              Pause Planner transfers
+    0x56208e7cb50c55e0cb599dadd7a3fc4cf16f08b030073991dbca5a8a28ad73fa status=1 gas=86005 CapabilityPaused
+    Alice=500 USDC, Bob=0 USDC, Alice WETH=0, nonce[18]=False
+  REVERTED                Attempt while paused CapabilityPaused
+    0x49ae9b54be2b73157102a4162b6ac30b1b3748dffbe3489a2bdba908ffd88901 status=0 gas=88892
+    Alice=500 USDC, Bob=0 USDC, Alice WETH=0, nonce[17]=False
+  GOVERNANCE              First approval
+    0xc6939fb8f9fd1fda9d17c49902b270d6fe928a10fe76f4ba24eb9bcce4232d31 status=1 gas=92793 ReviewSubmitted
+    Alice=500 USDC, Bob=0 USDC, Alice WETH=0, nonce[18]=False
+  REVERTED                One vote is insufficient CapabilityPaused
+    0xfbac6322661643b32ad8d7ee7b371e87171bad01235b145895f1eadfebc2496d status=0 gas=88892
+    Alice=500 USDC, Bob=0 USDC, Alice WETH=0, nonce[17]=False
+  GOVERNANCE              Second distinct approval
+    0x40d07f7191aeebc70f8de2ef04af806adfa75ccf31498c35a6b9e8f806706467 status=1 gas=77542 ReviewSubmitted, CapabilityRecovered
+    Alice=500 USDC, Bob=0 USDC, Alice WETH=0, nonce[18]=False
+  EXECUTED                Execute after recovery
+    0x17163f3745224843f620d2ae2cf920936d3a738167af25518daea8c171bffbf8 status=1 gas=172626 TransferExecuted, PermitExecuted
+    Alice=460 USDC, Bob=40 USDC, Alice WETH=0, nonce[17]=True
+
+All observed results and balance checks passed. Local node stopped.
+> python tools/check_demo.py .local/demo.json .local/demo.html
+Verified all 5 independent scenarios, 22 steps and 16 mined receipts. {'EXECUTED': 5, 'REVERTED': 6, 'DENIED_BEFORE_SIGNATURE': 3, 'SIGNED_ONLY': 3, 'GOVERNANCE': 5}
+> python tools/check_demo.py docs/evidence/M5-demo.json docs/evidence/M5-demo.html
+Verified all 5 independent scenarios, 22 steps and 16 mined receipts. {'EXECUTED': 5, 'REVERTED': 6, 'DENIED_BEFORE_SIGNATURE': 3, 'SIGNED_ONLY': 3, 'GOVERNANCE': 5}

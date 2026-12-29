@@ -41,3 +41,16 @@ jobs:
         run: |
           source tools/use-foundry.sh
           python -m demo.gas --output .local/gas.json --check docs/evidence/M4-gas.json
+      - name: Check policy, EIP-712 and model adapter
+        run: python -m unittest discover -s demo/tests -v
+      - name: Run the full demo with loopback only
+        run: |
+          # Restrict the disposable runner to a new network namespace. Drop privileges before project code.
+          sudo unshare --net -- /bin/bash -ec '
+            ip link set lo up
+            ip -brief link show
+            test -z "$(ip route show)"
+            exec runuser -u "$1" -- "$2" -m demo --report .local/demo.json --html .local/demo.html
+          ' -- "$(id -un)" "$(command -v python)"
+          python tools/check_demo.py .local/demo.json .local/demo.html
+          python tools/check_demo.py docs/evidence/M5-demo.json docs/evidence/M5-demo.html

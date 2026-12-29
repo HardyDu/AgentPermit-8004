@@ -1,4 +1,5 @@
 """Launch a private loopback Anvil, deploy the checked-in contracts and verify the wiring."""
+
 from __future__ import annotations
 
 import contextlib
@@ -96,9 +97,15 @@ class Rpc:
     def send(self, sender, target, data):
         require(self("eth_chainId") == hex(CHAIN_ID), "Unexpected chain ID")
         account = test_account(sender)
-        tx = dict(chainId=CHAIN_ID, nonce=int(self("eth_getTransactionCount", account.address, "pending"), 16),
-                  to=to_checksum_address(target), gas=2_000_000, gasPrice=3_000_000_000,
-                  value=0, data=data)
+        tx = dict(
+            chainId=CHAIN_ID,
+            nonce=int(self("eth_getTransactionCount", account.address, "pending"), 16),
+            to=to_checksum_address(target),
+            gas=2_000_000,
+            gasPrice=3_000_000_000,
+            value=0,
+            data=data,
+        )
         signed = account.sign_transaction(tx)
         tx_hash = self("eth_sendRawTransaction", hex0(signed.raw_transaction))
         require(tx_hash.lower() == hex0(signed.hash).lower(), "Unexpected transaction hash")
@@ -114,8 +121,13 @@ def tool(name):
 
 
 def environment():
-    env = {k: v for k, v in os.environ.items() if not k.startswith(
-        ("ETH_", "FOUNDRY_", "DAPP_", "ANVIL_", "AGENTPERMIT_", "OPENAI_", "GITHUB_", "GH_"))}
+    env = {
+        k: v
+        for k, v in os.environ.items()
+        if not k.startswith(
+            ("ETH_", "FOUNDRY_", "DAPP_", "ANVIL_", "AGENTPERMIT_", "OPENAI_", "GITHUB_", "GH_")
+        )
+    }
     env.update(NO_COLOR="1", NO_PROXY="127.0.0.1,localhost", no_proxy="127.0.0.1,localhost")
     if os.name == "nt" or (ROOT / ".local/bin/solc").is_file():
         env.update(FOUNDRY_SOLC=tool("solc"))
@@ -127,22 +139,46 @@ def environment():
 
 def deploy(rpc: Rpc):
     """The deployer is Anvil's own unlocked account. Role keys never go to Forge or command arguments."""
-    require(rpc("eth_chainId") == hex(CHAIN_ID) and "anvil" in rpc("web3_clientVersion").lower(),
-            "Expected the newly started Anvil")
+    require(
+        rpc("eth_chainId") == hex(CHAIN_ID) and "anvil" in rpc("web3_clientVersion").lower(),
+        "Expected the newly started Anvil",
+    )
     require(rpc("eth_blockNumber") == "0x0", "The demo requires an empty chain")
     deployer = rpc("eth_accounts")[0]
     rpc("anvil_setBlockTimestampInterval", 1)
-    cmd = [tool("forge"), "script", "script/DeployLocal.s.sol:DeployLocal", "--offline",
-           "--rpc-url", rpc.url, "--sender", deployer, "--unlocked", "--broadcast", "--non-interactive"]
-    proc = subprocess.run(cmd, cwd=ROOT, env=environment(), text=True, encoding="utf-8",
-                          errors="replace", capture_output=True, timeout=220)
+    cmd = [
+        tool("forge"),
+        "script",
+        "script/DeployLocal.s.sol:DeployLocal",
+        "--offline",
+        "--rpc-url",
+        rpc.url,
+        "--sender",
+        deployer,
+        "--unlocked",
+        "--broadcast",
+        "--non-interactive",
+    ]
+    proc = subprocess.run(
+        cmd,
+        cwd=ROOT,
+        env=environment(),
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        capture_output=True,
+        timeout=220,
+    )
     if proc.returncode:
         detail = re.sub(r"0x[0-9a-fA-F]{64,}", "<hex>", proc.stdout + proc.stderr)
         raise RuntimeError("Local deployment failed. " + detail[-1400:])
     log = ROOT / "broadcast/DeployLocal.s.sol/31337/run-latest.json"
     txs = json.loads(log.read_text(encoding="utf-8"))["transactions"]
-    creates = {tx["contractName"]: to_checksum_address(tx["contractAddress"]) for tx in txs
-               if tx["transactionType"] == "CREATE" and tx.get("contractName")}
+    creates = {
+        tx["contractName"]: to_checksum_address(tx["contractAddress"])
+        for tx in txs
+        if tx["transactionType"] == "CREATE" and tx.get("contractName")
+    }
     for tx in txs:
         require(rpc.receipt(tx["hash"])["status"] == "0x1", "A deployment transaction reverted")
     gateway = creates["ExecutionPermitGateway"]
@@ -162,10 +198,17 @@ def deploy(rpc: Rpc):
     # Isolate signature bytes and calldata gas from the number of deployment blocks mined.
     rpc("evm_setNextBlockTimestamp", GENESIS + 60)
     rpc("evm_mine")
-    require(int(rpc("eth_getBlockByNumber", "latest", False)["timestamp"], 16) == GENESIS + 60,
-            "Unexpected local timestamp")
-    return {"gateway": gateway, "registry": registry, "vault": vault, "identity": identity,
-            "deployment_transactions": len(txs)}
+    require(
+        int(rpc("eth_getBlockByNumber", "latest", False)["timestamp"], 16) == GENESIS + 60,
+        "Unexpected local timestamp",
+    )
+    return {
+        "gateway": gateway,
+        "registry": registry,
+        "vault": vault,
+        "identity": identity,
+        "deployment_transactions": len(txs),
+    }
 
 
 @contextlib.contextmanager
@@ -174,11 +217,31 @@ def local_chain():
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
     rpc = Rpc(port)
-    cmd = [tool("anvil"), "--host", "127.0.0.1", "--port", str(port), "--chain-id", str(CHAIN_ID),
-           "--accounts", "1", "--hardfork", "cancun", "--timestamp", str(GENESIS), "--silent"]
-    proc = subprocess.Popen(cmd, cwd=ROOT, env=environment(), stdin=subprocess.DEVNULL,
-                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    cmd = [
+        tool("anvil"),
+        "--host",
+        "127.0.0.1",
+        "--port",
+        str(port),
+        "--chain-id",
+        str(CHAIN_ID),
+        "--accounts",
+        "1",
+        "--hardfork",
+        "cancun",
+        "--timestamp",
+        str(GENESIS),
+        "--silent",
+    ]
+    proc = subprocess.Popen(
+        cmd,
+        cwd=ROOT,
+        env=environment(),
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+    )
     try:
         for _ in range(150):
             if proc.poll() is not None:

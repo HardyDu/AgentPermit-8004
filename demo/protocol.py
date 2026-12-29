@@ -1,4 +1,5 @@
 """EIP-712 wire encoding and local chain reads shared by the demo and gas measurement."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -42,11 +43,19 @@ EXEC_SELECTOR = keccak(text="executeWithPermit(" + ",".join(EXEC_TYPES) + ")")[:
 
 def message(kind, values, gateway):
     require(set(values) == {x["name"] for x in fields(kind)}, "Unexpected typed data fields")
-    return encode_typed_data(full_message={
-        "types": SCHEMAS[kind], "primaryType": kind, "message": values,
-        "domain": {"name": "AgentPermit-8004", "version": "1", "chainId": CHAIN_ID,
-                   "verifyingContract": gateway},
-    })
+    return encode_typed_data(
+        full_message={
+            "types": SCHEMAS[kind],
+            "primaryType": kind,
+            "message": values,
+            "domain": {
+                "name": "AgentPermit-8004",
+                "version": "1",
+                "chainId": CHAIN_ID,
+                "verifyingContract": gateway,
+            },
+        }
+    )
 
 
 def vector(name):
@@ -110,11 +119,15 @@ class System:
         return self.rpc.read(self.gateway, "usedNonces(address,uint256)", "bool", owner, nonce)
 
     def balances(self):
-        return {key: self.rpc.read(self.vault, function + "(address)", "uint256", role(label))
-                for key, function, label in (("alice_usdc", "balanceOf", "alice"),
-                                             ("bob_usdc", "balanceOf", "bob"),
-                                             ("other_usdc", "balanceOf", "other"),
-                                             ("alice_weth", "wethBalanceOf", "alice"))}
+        return {
+            key: self.rpc.read(self.vault, function + "(address)", "uint256", role(label))
+            for key, function, label in (
+                ("alice_usdc", "balanceOf", "alice"),
+                ("bob_usdc", "balanceOf", "bob"),
+                ("other_usdc", "balanceOf", "other"),
+                ("alice_weth", "wethBalanceOf", "alice"),
+            )
+        }
 
     def execute(self, chain, permit, data):
         return self.rpc.send("executor", self.gateway, encode_execution(chain, permit, data))
@@ -128,19 +141,28 @@ class System:
 def build_chain(system, depth=2, start=GENESIS):
     """Simulate owners of throwaway EOAs granting a specific, independently fixed scope."""
     require(1 <= depth <= 4, "Depth must be 1..4")
-    names = ["planner", "strategist", "risk"][:depth-1] + ["executor"]
+    names = ["planner", "strategist", "risk"][: depth - 1] + ["executor"]
     owner = role("alice")
     previous = bytes(32)
     grantor = "alice"
     result = []
     for index, grantee in enumerate(names):
         agent_id = NAMES.index(grantee)
-        args = dict(hopIndex=index, delegator=role(grantor), delegatee=role(grantee), agentId=agent_id,
-                    allowedCapsMask=3, maxValuePerCall=100_000_000 if index == 0 else 60_000_000,
-                    allowedTarget=system.vault, allowedRecipient=role("bob"), minOutFloor=FLOOR,
-                    swapAuthVersion=system.version(owner, agent_id, SWAP),
-                    transferAuthVersion=system.version(owner, agent_id, TRANSFER),
-                    prevHopHash=previous, deadline=start + (1800 if index == 0 else 600))
+        args = dict(
+            hopIndex=index,
+            delegator=role(grantor),
+            delegatee=role(grantee),
+            agentId=agent_id,
+            allowedCapsMask=3,
+            maxValuePerCall=100_000_000 if index == 0 else 60_000_000,
+            allowedTarget=system.vault,
+            allowedRecipient=role("bob"),
+            minOutFloor=FLOOR,
+            swapAuthVersion=system.version(owner, agent_id, SWAP),
+            transferAuthVersion=system.version(owner, agent_id, TRANSFER),
+            prevHopHash=previous,
+            deadline=start + (1800 if index == 0 else 600),
+        )
         typed = message(HOP, args, system.gateway)
         signature = bytes(test_account(grantor).sign_message(typed).signature)
         result.append(Signed(args, signature))

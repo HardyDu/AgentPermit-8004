@@ -1,4 +1,5 @@
 """Fail-closed authorization. Proposals carry business fields only, never calldata or authority."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -93,27 +94,42 @@ def _inspect_chain(system, policy, chain, cap, amount, data):
         check(0 < amount <= hop["maxValuePerCall"], "DELEGATION_LIMIT")
         check(hop["deadline"] >= now, "DELEGATION_EXPIRED")
         if parent:
-            check(mask & ~parent["allowedCapsMask"] == 0
-                  and hop["maxValuePerCall"] <= parent["maxValuePerCall"]
-                  and hop["deadline"] <= parent["deadline"]
-                  and hop["allowedRecipient"] == parent["allowedRecipient"]
-                  and hop["minOutFloor"] == parent["minOutFloor"], "EXPANDED_SCOPE")
+            check(
+                mask & ~parent["allowedCapsMask"] == 0
+                and hop["maxValuePerCall"] <= parent["maxValuePerCall"]
+                and hop["deadline"] <= parent["deadline"]
+                and hop["allowedRecipient"] == parent["allowedRecipient"]
+                and hop["minOutFloor"] == parent["minOutFloor"],
+                "EXPANDED_SCOPE",
+            )
         if cap == TRANSFER:
             check(hop["allowedRecipient"] == policy.recipient, "DELEGATION_RECIPIENT")
         else:
             check(int.from_bytes(data[-32:], "big") >= hop["minOutFloor"], "DELEGATION_MINIMUM")
         expected = hop["delegatee"]
-        check(system.read("isCurrentController(uint256,address)", "bool", agent, expected), "IDENTITY_INACTIVE")
+        check(
+            system.read("isCurrentController(uint256,address)", "bool", agent, expected), "IDENTITY_INACTIVE"
+        )
         check(not system.read("isCapabilityPaused(uint256,uint8)", "bool", agent, cap), "PAUSED")
-        check(not system.read("isCapabilityRevoked(address,uint256,uint8)", "bool",
-                              policy.owner, agent, cap), "REVOKED")
+        check(
+            not system.read("isCapabilityRevoked(address,uint256,uint8)", "bool", policy.owner, agent, cap),
+            "REVOKED",
+        )
         version = system.version(policy.owner, agent, cap)
         check(hop["transferAuthVersion" if cap == TRANSFER else "swapAuthVersion"] == version, "STALE_GRANT")
         previous = message(HOP, hop, policy.gateway).body
         parent = hop
     check(expected == policy.executor, "WRONG_EXECUTOR")
-    return Prepared(previous, agent, cap, amount, data, version, system.policy_version(),
-                    min(now + policy.ttl, parent["deadline"]))
+    return Prepared(
+        previous,
+        agent,
+        cap,
+        amount,
+        data,
+        version,
+        system.policy_version(),
+        min(now + policy.ttl, parent["deadline"]),
+    )
 
 
 def authorize(system, policy, chain, request):

@@ -1,0 +1,6 @@
+{
+  "approved": {"action":"transfer","owner":"alice","target":"vault","recipient":"bob","amount":40000000},
+  "wrong_recipient": {"action":"transfer","owner":"alice","target":"vault","recipient":"other","amount":40000000},
+  "above_limit": {"action":"transfer","owner":"alice","target":"vault","recipient":"bob","amount":80000000},
+  "swap": {"action":"swap","owner":"alice","target":"vault","amount":40000000,"min_out":20000000000000000}
+}

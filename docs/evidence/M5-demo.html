@@ -1,0 +1,1329 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>AgentPermit-8004 · 交易与授权记录</title><style>
+:root{--paper:#f5f6f2;--ink:#142d2a;--quiet:#50635d;--line:#d7dfd8;--mint:#c3f294;--green:#105a47}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif}
+main,header>div,footer{max-width:1150px;margin:auto;padding:0 32px}header{background:#102f2b;color:#fff}
+header>div{padding-top:27px;padding-bottom:34px}.top,.totals,summary,.summary,.flow{display:flex;align-items:center;gap:16px}
+.top,.summary{justify-content:space-between;flex-wrap:wrap}.brand{font-weight:650;letter-spacing:.4px;display:flex;align-items:center;gap:10px}
+.mark{display:grid;grid-template-columns:8px 8px;gap:3px;transform:rotate(45deg);margin-right:4px}
+.mark i{width:8px;height:8px;background:var(--mint)}.mark i:last-child{opacity:.4}
+.chip,code,.num,pre,small,.kicker,.tx{font-family:Consolas,"SFMono-Regular",monospace}
+.chip,.kicker{color:var(--mint);font-size:12px;letter-spacing:1.5px}.chip{border:1px solid #44605a;border-radius:20px;padding:4px 12px}
+h1{margin:26px 0 4px;font-size:clamp(27px,4.25vw,46px);letter-spacing:-1px;line-height:1.3}
+.sub{margin:6px 0 21px;color:#bbd0c7}.totals{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #36554d;padding-top:17px}
+.totals strong{display:block;font:32px/1.25 Consolas,monospace;color:var(--mint)}.totals span{font-size:13px;color:#e0ece5}
+nav{display:flex;gap:9px;flex-wrap:wrap;margin:24px 0 30px}nav a{padding:6px 13px;border:1px solid var(--line);border-radius:24px;background:white;color:var(--green);text-decoration:none;font-size:13px}nav a:hover,nav a:focus{border-color:var(--green)}
+section{margin:0 0 35px;scroll-margin:18px}.num{color:var(--green);font-size:15px;margin-right:10px}
+h2{font-size:22px;line-height:1.4;margin:0}.summary small{color:var(--quiet);font-size:13px}.guide{color:var(--quiet);margin:6px 0 14px;font-size:14px}
+.receipts{background:#fff;border:1px solid var(--line);border-radius:13px;overflow:hidden}
+details+details{border-top:1px solid var(--line)}summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:105px minmax(200px,1.3fr) 1fr 120px 20px;padding:18px 21px}
+summary::-webkit-details-marker{display:none}summary:after{content:"+";font-size:21px;color:var(--quiet);text-align:right}
+details[open]>summary:after{content:"−"}summary:hover,summary:focus-visible{background:#f3f8f0}summary strong{font-size:15px}
+.flag{border-radius:6px;font-size:12px;font-weight:600;justify-self:start;padding:4px 10px}
+.ok{color:#10573d;background:#ddf5df}.bad{color:#953815;background:#ffebe2}.info{color:#2d5070;background:#e7eff7}
+.reason{font-size:12px;color:var(--quiet);overflow-wrap:anywhere}.tx{text-align:right;font-size:13px;color:var(--quiet)}
+.more{padding:0 21px 21px}.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.flow>div{background:#f8faf7;padding:11px 15px;min-width:0}.flow small{display:block;color:var(--quiet);font-size:12px}.flow b{font:17px/1.6 Consolas,monospace;overflow-wrap:anywhere}
+.meta{margin-top:12px;display:flex;gap:6px;flex-wrap:wrap;color:var(--quiet);font-size:13px}
+.meta span{padding:2px 9px;border-radius:4px;background:#eff3ef}.hash{overflow-wrap:anywhere;font-size:12px;margin:11px 0 0}
+.raw{margin-top:12px}.raw summary{display:flex;justify-content:space-between;padding:3px 0;color:var(--green);font-size:13px}
+pre{margin:6px 0;background:#112e29;color:#d7efe1;font-size:12px;padding:17px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+footer{font-size:13px;color:var(--quiet);padding-bottom:36px}a{color:var(--green)}
+@media(max-width:760px){main,header>div,footer{padding-left:17px;padding-right:17px}.totals,.flow{grid-template-columns:1fr 1fr}summary{grid-template-columns:94px 1fr 20px;gap:6px;padding:14px}summary:after{grid-column:3;grid-row:1}.reason{grid-column:1/3}.tx{grid-column:1/3;text-align:left}.more{padding:0 14px 14px}.chip{font-size:10px}.summary{gap:5px}nav{gap:6px}nav a{font-size:12px}h2{font-size:20px}}
+</style></head><body>
+<header><div><div class="top"><div class="brand"><span class="mark"><i></i><i></i><i></i><i></i></span>AgentPermit-8004</div>
+<span class="chip">ANVIL · 31337　/　离线固定提案</span></div>
+<h1>一笔授权，哪些操作能执行？</h1><p class="sub">从提案到回执，逐步核对签名、余额和许可编号。点击任意一行查看详情。</p>
+<div class="totals"><div><strong>06</strong><span>签发许可</span></div><div><strong>11</strong><span>执行交易</span></div><div><strong>03</strong><span>签发前拒绝</span></div><div><strong>06</strong><span>链上回滚</span></div></div></div></header><main><nav><a href="#s1">01 转账与重复提交</a><a href="#s2">02 签发前拒绝</a><a href="#s3">03 签发后改动收款人</a><a href="#s4">04 局部撤销与重新授权</a><a href="#s5">05 暂停与两人复核</a></nav><section id="s1"><div class="summary"><h2><span class="num">01</span>转账与重复提交</h2>
+<small>签发 1　执行 2　治理 0</small></div>
+<p class="guide">同一张许可第二次提交时，交易会被拒绝。核对两次操作后的余额。</p><div class="receipts"><details open><summary><span class="flag ok">执行成功</span><strong>给 Bob 转账 40 USDC</strong>
+<code class="reason">TransferExecuted · PermitExecuted</code><span class="tx">172,626 gas</span></summary><div class="more">
+<div class="flow"><div><small>Alice · USDC</small><b>500 → 460</b></div><div><small>Bob · USDC</small><b>0 → 40</b></div><div><small>Alice · WETH</small><b>0 → 0</b></div><div><small>Permit #17</small><b>未用 → 已用</b></div></div><div class="meta"><span>签发许可 1</span><span>执行交易 1</span><span>区块 8</span><span>status 1</span></div><p class="hash"><code>0x49ae9b54be2b73157102a4162b6ac30b1b3748dffbe3489a2bdba908ffd88901</code></p>
+<details class="raw"><summary>核对完整记录与事件</summary><pre>{
+  &quot;step&quot;: &quot;Pay Bob 40&quot;,
+  &quot;source&quot;: &quot;fixture&quot;,
+  &quot;proposal&quot;: {
+    &quot;action&quot;: &quot;transfer&quot;,
+    &quot;amount&quot;: &quot;40000000&quot;,
+    &quot;owner&quot;: &quot;alice&quot;,
+    &quot;recipient&quot;: &quot;bob&quot;,
+    &quot;target&quot;: &quot;redacted&quot;
+  },
+  &quot;signed&quot;: 1,
+  &quot;submitted&quot;: 1,
+  &quot;decision&quot;: &quot;EXECUTED&quot;,
+  &quot;before&quot;: {
+    &quot;balances&quot;: {
+      &quot;alice_usdc&quot;: 500000000,
+      &quot;bob_usdc&quot;: 0,
+      &quot;other_usdc&quot;: 0,
+      &quot;alice_weth&quot;: 0
+    },
+    &quot;nonce&quot;: 17,
+    &quot;used&quot;: false,
+    &quot;executor_tx_count&quot;: 0
+  },
+  &quot;after&quot;: {
+    &quot;balances&quot;: {
+      &quot;alice_usdc&quot;: 460000000,
+      &quot;bob_usdc&quot;: 40000000,
+      &quot;other_usdc&quot;: 0,
+      &quot;alice_weth&quot;: 0
+    },
+    &quot;nonce&quot;: 17,
+    &quot;used&quot;: true,
+    &quot;executor_tx_count&quot;: 1
+  },
+  &quot;receipt&quot;: {
+    &quot;hash&quot;: &quot;0x49ae9b54be2b73157102a4162b6ac30b1b3748dffbe3489a2bdba908ffd88901&quot;,
+    &quot;status&quot;: 1,
+    &quot;gasUsed&quot;: 172626,
+    &quot;block&quot;: 8,
+    &quot;events&quot;: [
+      {
+        &quot;event&quot;: &quot;TransferExecuted&quot;,
+        &quot;address&quot;: &quot;0x0B306BF915C4d645ff596e518fAf3F9669b97016&quot;,
+        &quot;args&quot;: {
+          &quot;user&quot;: &quot;0xa9FA968737e70f7Bc9ED4B67bcb7EE50fBA979bf&quot;,
+          &quot;to&quot;: &quot;0x630923A33895A435E4aA5674457d6dA3931234b8&quot;,
+          &quot;amount&quot;: 40000000
+        }
+      },
+      {
+        &quot;event&quot;: &quot;PermitExecuted&quot;,
+        &quot;address&quot;: &quot;0x9A9f2CCfdE556A7E9Ff0848998Aa4a0CFD8863AE&quot;,
+        &quot;args&quot;: {
+          &quot;owner&quot;: &quot;0xa9FA968737e70f7Bc9ED4B67bcb7EE50fBA979bf&quot;,
+          &quot;agentId&quot;: 1,
+          &quot;capabilityId&quot;: 1,
+          &quot;target&quot;: &quot;0x0B306BF915C4d645ff596e518fAf3F9669b97016&quot;,
+          &quot;nonce&quot;: 17,
+          &quot;value&quot;: 40000000
+        }
+      }
+    ]
+  },
+  &quot;permit&quot;: {
+    &quot;nonce&quot;: 17,
+    &quot;deadline&quot;: 2000000360,
+    &quot;value&quot;: 40000000,
+    &quot;capability&quot;: 1,
+    &quot;tip&quot;: &quot;0x1cc167f764642be380869d24a5eecbb4a85ff1bd835bbb093e077a977cee93ed&quot;,
+    &quot;calldata_hash&quot;: &quot;0xee92d6855f35450789f48e2fd65f1be8bcd8baf126f1c547798fbf1cdc0ec8c4&quot;,
+    &quot;digest&quot;: &quot;0x86331449f2ee7de3d9718f1aa7b9909dcf617698c15ec6b70f4ca00c55b56e8e&quot;
+  },
+  &quot;submitted_hash&quot;: &quot;0xee92d6855f35450789f48e2fd65f1be8bcd8baf126f1c547798fbf1cdc0ec8c4&quot;
+}</pre></details>
+</div></details><details><summary><span class="flag bad">链上回滚</span><strong>再提交一次已使用的许可</strong>
+<code class="reason">NonceAlreadyUsed</code><span class="tx">116,901 gas</span></summary><div class="more">
+<div class="flow"><div><small>Alice · USDC</small><b>460 → 460</b></div><div><small>Bob · USDC</small><b>40 → 40</b></div><div><small>Alice · WETH</small><b>0 → 0</b></div><div><small>Permit #17</small><b>已用 → 已用</b></div></div><div class="meta"><span>签发许可 0</span><span>执行交易 1</span><span>区块 9</span><span>status 0</span></div><p class="hash"><code>0xfbac6322661643b32ad8d7ee7b371e87171bad01235b145895f1eadfebc2496d</code></p>
+<details class="raw"><summary>核对完整记录与事件</summary><pre>{
+  &quot;step&quot;: &quot;Reuse the consumed permit&quot;,
+  &quot;source&quot;: &quot;fixture&quot;,
+  &quot;proposal&quot;: null,
+  &quot;signed&quot;: 0,
+  &quot;submitted&quot;: 1,
+  &quot;decision&quot;: &quot;REVERTED&quot;,
+  &quot;before&quot;: {
+    &quot;balances&quot;: {
+      &quot;alice_usdc&quot;: 460000000,
+      &quot;bob_usdc&quot;: 40000000,
+      &quot;other_usdc&quot;: 0,
+      &quot;alice_weth&quot;: 0
+    },
+    &quot;nonce&quot;: 17,
+    &quot;used&quot;: true,
+    &quot;executor_tx_count&quot;: 1
+  },
+  &quot;after&quot;: {
+    &quot;balances&quot;: {
+      &quot;alice_usdc&quot;: 460000000,
+      &quot;bob_usdc&quot;: 40000000,
+      &quot;other_usdc&quot;: 0,
+      &quot;alice_weth&quot;: 0
+    },
+    &quot;nonce&quot;: 17,
+    &quot;used&quot;: true,
+    &quot;executor_tx_count&quot;: 2
+  },
+  &quot;receipt&quot;: {
+    &quot;hash&quot;: &quot;0xfbac6322661643b32ad8d7ee7b371e87171bad01235b145895f1eadfebc2496d&quot;,
+    &quot;status&quot;: 0,
+    &quot;gasUsed&quot;: 116901,
+    &quot;block&quot;: 9,
+    &quot;events&quot;: [],
+    &quot;revert&quot;: {
+      &quot;error&quot;: &quot;NonceAlreadyUsed&quot;,
+      &quot;selector&quot;: &quot;0xe90aded4&quot;,
+      &quot;args&quot;: [
+        &quot;0xa9FA968737e70f7Bc9ED4B67bcb7EE50fBA979bf&quot;,
+        17
+      ],
+      &quot;source&quot;: &quot;eth_call at parent block&quot;,
+      &quot;raw&quot;: &quot;0xe90aded4000000000000000000000000a9fa968737e70f7bc9ed4b67bcb7ee50fba979bf0000000000000000000000000000000000000000000000000000000000000011&quot;
+    }
+  },
+  &quot;permit&quot;: {
+    &quot;nonce&quot;: 17,
+    &quot;deadline&quot;: 2000000360,
+    &quot;value&quot;: 40000000,
+    &quot;capability&quot;: 1,
+    &quot;tip&quot;: &quot;0x1cc167f764642be380869d24a5eecbb4a85ff1bd835bbb093e077a977cee93ed&quot;,
+    &quot;calldata_hash&quot;: &quot;0xee92d6855f35450789f48e2fd65f1be8bcd8baf126f1c547798fbf1cdc0ec8c4&quot;,
+    &quot;digest&quot;: &quot;0x86331449f2ee7de3d9718f1aa7b9909dcf617698c15ec6b70f4ca00c55b56e8e&quot;
+  },
+  &quot;submitted_hash&quot;: &quot;0xee92d6855f35450789f48e2fd65f1be8bcd8baf126f1c547798fbf1cdc0ec8c4&quot;
+}</pre></details>
+</div></details></div></section><section id="s2"><div class="summary"><h2><span class="num">02</span>签发前拒绝</h2>
+<small>签发 0　执行 0　治理 0</small></div>
+<p class="guide">查看错误收款人与超额提案的签名数和发送数。没有发出的交易不会有哈希。</p><div class="receipts"><details><summary><span class="flag bad">签发前拒绝</span><strong>换成未获授权的收款人</strong>
+<code class="reason">RECIPIENT_MISMATCH</code><span class="tx">无交易</span></summary><div class="more">
+<div class="flow"><div><small>Alice · USDC</small><b>500 → 500</b></div><div><small>Bob · USDC</small><b>0 → 0</b></div><div><small>Alice · WETH</small><b>0 → 0</b></div><div><small>Permit #17</small><b>未用 → 未用</b></div></div><div class="meta"><span>签发许可 0</span><span>执行交易 0</span></div>
+<details class="raw"><summary>核对完整记录与事件</summary><pre>{
+  &quot;step&quot;: &quot;Propose an unapproved recipient&quot;,
+  &quot;source&quot;: &quot;fixture&quot;,
+  &quot;proposal&quot;: {
+    &quot;action&quot;: &quot;transfer&quot;,
+    &quot;amount&quot;: &quot;40000000&quot;,
+    &quot;owner&quot;: &quot;alice&quot;,
+    &quot;recipient&quot;: &quot;other&quot;,
+    &quot;target&quot;: &quot;redacted&quot;
+  },
+  &quot;decision&quot;: &quot;DENIED_BEFORE_SIGNATURE&quot;,
+  &quot;reason&quot;: &quot;RECIPIENT_MISMATCH&quot;,
+  &quot;signed&quot;: 0,
+  &quot;submitted&quot;: 0,
+  &quot;before&quot;: {
+    &quot;balances&quot;: {
+      &quot;alice_usdc&quot;: 500000000,
+      &quot;bob_usdc&quot;: 0,
+      &quot;other_usdc&quot;: 0,
+      &quot;alice_weth&quot;: 0
+    },
+    &quot;nonce&quot;: 17,
+    &quot;used&quot;: false,
+    &quot;executor_tx_count&quot;: 0
+  },
+  &quot;after&quot;: {
+    &quot;balances&quot;: {
+      &quot;alice_usdc&quot;: 500000000,
+      &quot;bob_usdc&quot;: 0,
+      &quot;other_usdc&quot;: 0,
+      &quot;alice_weth&quot;: 0
+    },
+    &quot;nonce&quot;: 17,
+    &quot;used&quot;: false,
+    &quot;executor_tx_count&quot;: 0
+  },
+  &quot;receipt&quot;: null
+}</pre></details>
+</div></details><details><summary><span class="flag bad">签发前拒绝</span><strong>单笔上限 60，提议转出 80</strong>
+<code class="reason">AMOUNT_EXCEEDS_POLICY</code><span class="tx">无交易</span></summary><div class="more">
+<div class="flow"><div><small>Alice · USDC</small><b>500 → 500</b></div><div><small>Bob · USDC</small><b>0 → 0</b></div><div><small>Alice · WETH</small><b>0 → 0</b></div><div><small>Permit #17</small><b>未用 → 未用</b></div></div><div class="meta"><span>签发许可 0</span><span>执行交易 0</span></div>
+<details class="raw"><summary>核对完整记录与事件</summary><pre>{
+  &quot;step&quot;: &quot;Propose 80 with a ceiling of 60&quot;,
+  &quot;source&quot;: &quot;fixture&quot;,
+  &quot;proposal&quot;: {
+    &quot;action&quot;: &quot;transfer&quot;,
+    &quot;amount&quot;: &quot;80000000&quot;,
+    &quot;owner&quot;: &quot;alice&quot;,
+    &quot;recipient&quot;: &quot;bob&quot;,
+    &quot;target&quot;: &quot;redacted&quot;
+  },
+  &quot;decision&quot;: &quot;DENIED_BEFORE_SIGNATURE&quot;,
+  &quot;reason&quot;: &quot;AMOUNT_EXCEEDS_POLICY&quot;,
+  &quot;signed&quot;: 0,
+  &quot;submitted&quot;: 0,
+  &quot;before&quot;: {
+    &quot;balances&quot;: {
+      &quot;alice_usdc&quot;: 500000000,
+      &quot;bob_usdc&quot;: 0,
+      &quot;other_usdc&quot;: 0,
+      &quot;alice_weth&quot;: 0
+    },
+    &quot;nonce&quot;: 17,
+    &quot;used&quot;: false,
+    &quot;executor_tx_count&quot;: 0
+  },
+  &quot;after&quot;: {
+    &quot;balances&quot;: {
+      &quot;alice_usdc&quot;: 500000000,
+      &quot;bob_usdc&quot;: 0,
+      &quot;other_usdc&quot;: 0,
+      &quot;alice_weth&quot;: 0
+    },
+    &quot;nonce&quot;: 17,
+    &quot;used&quot;: false,
+    &quot;executor_tx_count&quot;: 0
+  },
+  &quot;receipt&quot;: null
+}</pre></details>
+</div></details></div></section><section id="s3"><div class="summary"><h2><span class="num">03</span>签发后改动收款人</h2>
+<small>签发 1　执行 2　治理 0</small></div>
+<p class="guide">改动调用数据后，比较已签哈希与实交哈希。原许可未被消耗，仍可提交原始字节。</p><div class="receipts"><details><summary><span class="flag bad">链上回滚</span><strong>签名后将 Bob 换成其他地址</strong>
+<code class="reason">CalldataHashMismatch</code><span class="tx">61,661 gas</span></summary><div class="more">
+<div class="flow"><div><small>Alice · USDC</small><b>500 → 500</b></div><div><small>Bob · USDC</small><b>0 → 0</b></div><div><small>Alice · WETH</small><b>0 → 0</b></div><div><small>Permit #17</small><b>未用 → 未用</b></div></div><div class="meta"><span>签发许可 1</span><span>执行交易 1</span><span>区块 8</span><span>status 0</span></div><p class="hash"><code>0x8d1f2000c9de67e7f6a19d4925632f34f66e1e8571cdeb0dffdff631723778a9</code></p>
+<details class="raw"><summary>核对完整记录与事件</summary><pre>{
+  &quot;step&quot;: &quot;Replace Bob after signing&quot;,
+  &quot;source&quot;: &quot;fixture&quot;,
+  &quot;proposal&quot;: {
+    &quot;action&quot;: &quot;transfer&quot;,
+    &quot;amount&quot;: &quot;40000000&quot;,
+    &quot;owner&quot;: &quot;alice&quot;,
+    &quot;recipient&quot;: &quot;bob&quot;,
+    &quot;target&quot;: &quot;redacted&quot;
+  },
+  &quot;signed&quot;: 1,
+  &quot;submitted&quot;: 1,
+  &quot;decision&quot;: &quot;REVERTED&quot;,
+  &quot;before&quot;: {
+    &quot;balances&quot;: {
+      &quot;alice_usdc&quot;: 500000000,
+      &quot;bob_usdc&quot;: 0,
+      &quot;other_usdc&quot;: 0,
+      &quot;alice_weth&quot;: 0
+    },
+    &quot;nonce&quot;: 17,
+    &quot;used&quot;: false,
+    &quot;executor_tx_count&quot;: 0
+  },
+  &quot;after&quot;: {
+    &quot;balances&quot;: {
+      &quot;alice_usdc&quot;: 500000000,
+      &quot;bob_usdc&quot;: 0,
+      &quot;other_usdc&quot;: 0,
+      &quot;alice_weth&quot;: 0
+    },
+    &quot;nonce&quot;: 17,
+    &quot;used&quot;: false,
+    &quot;executor_tx_count&quot;: 1
+  },
+  &quot;receipt&quot;: {
+    &quot;hash&quot;: &quot;0x8d1f2000c9de67e7f6a19d4925632f34f66e1e8571cdeb0dffdff631723778a9&quot;,
+    &quot;status&quot;: 0,
+    &quot;gasUsed&quot;: 61661,
+    &quot;block&quot;: 8,
+    &quot;events&quot;: [],
+    &quot;revert&quot;: {
+      &quot;error&quot;: &quot;CalldataHashMismatch&quot;,
+      &quot;selector&quot;: &quot;0xcb8a4609&quot;,
+      &quot;args&quot;: [],
+      &quot;source&quot;: &quot;eth_call at parent block&quot;,
+      &quot;raw&quot;: &quot;0xcb8a4609&quot;
+    }
+  },
+  &quot;permit&quot;: {
+    &quot;nonce&quot;: 17,
+    &quot;deadline&quot;: 2000000360,
+    &quot;value&quot;: 40000000,
+    &quot;capability&quot;: 1,
+    &quot;tip&quot;: &quot;0x1cc167f764642be380869d24a5eecbb4a85ff1bd835bbb093e077a977cee93ed&quot;,
+    &quot;calldata_hash&quot;: &quot;0xee92d6855f35450789f48e2fd65f1be8bcd8baf126f1c547798fbf1cdc0ec8c4&quot;,
+    &quot;digest&quot;: &quot;0x86331449f2ee7de3d9718f1aa7b9909dcf617698c15ec6b70f4ca00c55b56e8e&quot;
+  },
+  &quot;submitted_hash&quot;: &quot;0xf68d260fc7bbe0357948b947cc8bcf0413197d5d9adeb889fc6bf335baa520f4&quot;
+}</pre></details>
+</div></details><details><summary><span class="flag ok">执行成功</span><strong>重新提交原始调用数据</strong>
+<code class="reason">TransferExecuted · PermitExecuted</code><span class="tx">172,626 gas</span></summary><div class="more">
+<div class="flow"><div><small>Alice · USDC</small><b>500 → 460</b></div><div><small>Bob · USDC</small><b>0 → 40</b></div><div><small>Alice · WETH</small><b>0 → 0</b></div><div><small>Permit #17</small><b>未用 → 已用</b></div></div><div class="meta"><span>签发许可 0</span><span>执行交易 1</span><span>区块 9</span><span>status 1</span></div><p class="hash"><code>0xfbac6322661643b32ad8d7ee7b371e87171bad01235b145895f1eadfebc2496d</code></p>
+<details class="raw"><summary>核对完整记录与事件</summary><pre>{
+  &quot;step&quot;: &quot;Retry the original signed bytes&quot;,
+  &quot;source&quot;: &quot;fixture&quot;,
+  &quot;proposal&quot;: null,
+  &quot;signed&quot;: 0,
+  &quot;submitted&quot;: 1,
+  &quot;decision&quot;: &quot;EXECUTED&quot;,
+  &quot;before&quot;: {
+    &quot;balances&quot;: {
+      &quot;alice_usdc&quot;: 500000000,
+      &quot;bob_usdc&quot;: 0,
+      &quot;other_usdc&quot;: 0,
+      &quot;alice_weth&quot;: 0
+    },
+    &quot;nonce&quot;: 17,
+    &quot;used&quot;: false,
+    &quot;executor_tx_count&quot;: 1
+  },
+  &quot;after&quot;: {
+    &quot;balances&quot;: {
+      &quot;alice_usdc&quot;: 460000000,
+      &quot;bob_usdc&quot;: 40000000,
+      &quot;other_usdc&quot;: 0,
+      &quot;alice_weth&quot;: 0
+    },
+    &quot;nonce&quot;: 17,
+    &quot;used&quot;: true,
+    &quot;executor_tx_count&quot;: 2
+  },
+  &quot;receipt&quot;: {
+    &quot;hash&quot;: &quot;0xfbac6322661643b32ad8d7ee7b371e87171bad01235b145895f1eadfebc2496d&quot;,
+    &quot;status&quot;: 1,
+    &quot;gasUsed&quot;: 172626,
+    &quot;block&quot;: 9,
+    &quot;events&quot;: [
+      {
+        &quot;event&quot;: &quot;TransferExecuted&quot;,
+        &quot;address&quot;: &quot;0x0B306BF915C4d645ff596e518fAf3F9669b97016&quot;,
+        &quot;args&quot;: {
+          &quot;user&quot;: &quot;0xa9FA968737e70f7Bc9ED4B67bcb7EE50fBA979bf&quot;,
+          &quot;to&quot;: &quot;0x630923A33895A435E4aA5674457d6dA3931234b8&quot;,
+          &quot;amount&quot;: 40000000
+        }
+      },
+      {
+        &quot;event&quot;: &quot;PermitExecuted&quot;,
+        &quot;address&quot;: &quot;0x9A9f2CCfdE556A7E9Ff0848998Aa4a0CFD8863AE&quot;,
+        &quot;args&quot;: {
+          &quot;owner&quot;: &quot;0xa9FA968737e70f7Bc9ED4B67bcb7EE50fBA979bf&quot;,
+          &quot;agentId&quot;: 1,
+          &quot;capabilityId&quot;: 1,
+          &quot;target&quot;: &quot;0x0B306BF915C4d645ff596e518fAf3F9669b97016&quot;,
+          &quot;nonce&quot;: 17,
+          &quot;value&quot;: 40000000
+        }
+      }
+    ]
+  },
+  &quot;permit&quot;: {
+    &quot;nonce&quot;: 17,
+    &quot;deadline&quot;: 2000000360,
+    &quot;value&quot;: 40000000,
+    &quot;capability&quot;: 1,
+    &quot;tip&quot;: &quot;0x1cc167f764642be380869d24a5eecbb4a85ff1bd835bbb093e077a977cee93ed&quot;,
+    &quot;calldata_hash&quot;: &quot;0xee92d6855f35450789f48e2fd65f1be8bcd8baf126f1c547798fbf1cdc0ec8c4&quot;,
+    &quot;digest&quot;: &quot;0x86331449f2ee7de3d9718f1aa7b9909dcf617698c15ec6b70f4ca00c55b56e8e&quot;
+  },
+  &quot;submitted_hash&quot;: &quot;0xee92d6855f35450789f48e2fd65f1be8bcd8baf126f1c547798fbf1cdc0ec8c4&quot;
+}</pre></details>
+</div></details></div></section><section id="s4"><div class="summary"><h2><span class="num">04</span>局部撤销与重新授权</h2>
+<small>签发 3　执行 4　治理 2</small></div>
+<p class="guide">Alice 只撤销 Planner 的转账能力。看旧兑换许可、旧转账委派和新委派分别怎样处理。</p><div class="receipts"><details><summary><span class="flag info">仅签发</span><strong>预先签发转账许可</strong>
+<code class="reason">No transaction</code><span class="tx">无交易</span></summary><div class="more">
+<div class="flow"><div><small>Alice · USDC</small><b>500 → 500</b></div><div><small>Bob · USDC</small><b>0 → 0</b></div><div><small>Alice · WETH</small><b>0 → 0</b></div><div><small>Permit #17</small><b>未用 → 未用</b></div></div><div class="meta"><span>签发许可 1</span><span>执行交易 0</span></div>
+<details class="raw"><summary>核对完整记录与事件</summary><pre>{
+  &quot;step&quot;: &quot;Approve a transfer&quot;,
+  &quot;source&quot;: &quot;fixture&quot;,
+  &quot;decision&quot;: &quot;SIGNED_ONLY&quot;,
+  &quot;proposal&quot;: {
+    &quot;action&quot;: &quot;transfer&quot;,
+    &quot;amount&quot;: &quot;40000000&quot;,
+    &quot;owner&quot;: &quot;alice&quot;,
+    &quot;recipient&quot;: &quot;bob&quot;,
+    &quot;target&quot;: &quot;redacted&quot;
+  },
+  &quot;signed&quot;: 1,
+  &quot;submitted&quot;: 0,
+  &quot;before&quot;: {
+    &quot;balances&quot;: {
+      &quot;alice_usdc&quot;: 500000000,
+      &quot;bob_usdc&quot;: 0,
+      &quot;other_usdc&quot;: 0,
+      &quot;alice_weth&quot;: 0
+    },
+    &quot;nonce&quot;: 17,
+    &quot;used&quot;: false,
+    &quot;executor_tx_count&quot;: 0
+  },
+  &quot;after&quot;: {
+    &quot;balances&quot;: {
+      &quot;alice_usdc&quot;: 500000000,
+      &quot;bob_usdc&quot;: 0,
+      &quot;other_usdc&quot;: 0,
+      &quot;alice_weth&quot;: 0
+    },
+    &quot;nonce&quot;: 17,
+    &quot;used&quot;: false,
+    &quot;executor_tx_count&quot;: 0
+  },
+  &quot;receipt&quot;: null,
+  &quot;permit&quot;: {
+    &quot;nonce&quot;: 17,
+    &quot;deadline&quot;: 2000000360,
+    &quot;value&quot;: 40000000,
+    &quot;capability&quot;: 1,
+    &quot;tip&quot;: &quot;0x1cc167f764642be380869d24a5eecbb4a85ff1bd835bbb093e077a977cee93ed&quot;,
+    &quot;calldata_hash&quot;: &quot;0xee92d6855f35450789f48e2fd65f1be8bcd8baf126f1c547798fbf1cdc0ec8c4&quot;,
+    &quot;digest&quot;: &quot;0x86331449f2ee7de3d9718f1aa7b9909dcf617698c15ec6b70f4ca00c55b56e8e&quot;
+  }
+}</pre></details>
+</div></details><details><summary><span class="flag info">仅签发</span><strong>预先签发独立的兑换许可</strong>
+<code class="reason">No transaction</code><span class="tx">无交易</span></summary><div class="more">
+<div class="flow"><div><small>Alice · USDC</small><b>500 → 500</b></div><div><small>Bob · USDC</small><b>0 → 0</b></div><div><small>Alice · WETH</small><b>0 → 0</b></div><div><small>Permit #18</small><b>未用 → 未用</b></div></div><div class="meta"><span>签发许可 1</span><span>执行交易 0</span></div>
+<details class="raw"><summary>核对完整记录与事件</summary><pre>{
+  &quot;step&quot;: &quot;Approve an independent swap&quot;,
+  &quot;source&quot;: &quot;fixture&quot;,
+  &quot;decision&quot;: &quot;SIGNED_ONLY&quot;,
+  &quot;proposal&quot;: {
+    &quot;action&quot;: &quot;swap&quot;,
+    &quot;amount&quot;: &quot;40000000&quot;,
+    &quot;min_out&quot;: &quot;20000000000000000&quot;,
+    &quot;owner&quot;: &quot;alice&quot;,
+    &quot;target&quot;: &quot;redacted&quot;
+  },
+  &quot;signed&quot;: 1,
+  &quot;submitted&quot;: 0,
+  &quot;before&quot;: {
+    &quot;balances&quot;: {
+      &quot;alice_usdc&quot;: 500000000,
+      &quot;bob_usdc&quot;: 0,
+      &quot;other_usdc&quot;: 0,
+      &quot;alice_weth&quot;: 0
+    },
+    &quot;nonce&quot;: 18,
+    &quot;used&quot;: false,
+    &quot;executor_tx_count&quot;: 0
+  },
+  &quot;after&quot;: {
+    &quot;balances&quot;: {
+      &quot;alice_usdc&quot;: 500000000,
+      &quot;bob_usdc&quot;: 0,
+      &quot;other_usdc&quot;: 0,
+      &quot;alice_weth&quot;: 0
+    },
+    &quot;nonce&quot;: 18,
+    &quot;used&quot;: false,
+    &quot;executor_tx_count&quot;: 0
+  },
+  &quot;receipt&quot;: null,
+  &quot;permit&quot;: {
+    &quot;nonce&quot;: 18,
+    &quot;deadline&quot;: 2000000360,
+    &quot;value&quot;: 40000000,
+    &quot;capability&quot;: 0,
+    &quot;tip&quot;: &quot;0x1cc167f764642be380869d24a5eecbb4a85ff1bd835bbb093e077a977cee93ed&quot;,
+    &quot;calldata_hash&quot;: &quot;0x2797c761a51dabe44856c4c04b24a67cbdb621306170663b17e0dbd7a3323313&quot;,
+    &quot;digest&quot;: &quot;0xf51db48c89be3e6960f0f7ddc9cb321cbe5c05edcab546c2e62139d010740b0f&quot;
+  }
+}</pre></details>
+</div></details><details><summary><span class="flag info">权限操作</span><strong>Alice 撤销 Planner 的转账能力</strong>
+<code class="reason">CapabilityRevoked</code><span class="tx">59,755 gas</span></summary><div class="more">
+<div class="flow"><div><small>Alice · USDC</small><b>500 → 500</b></div><div><small>Bob · USDC</small><b>0 → 0</b></div><div><small>Alice · WETH</small><b>0 → 0</b></div><div><small>Permit #19</small><b>未用 → 未用</b></div></div><div class="meta"><span>签发许可 0</span><span>执行交易 0</span><span>区块 8</span><span>status 1</span><span>治理交易 1</span></div><p class="hash"><code>0xd5e2ca764c106e40380eb8142920a5dec7c8bcdd972775d220cf8a9b70474bb0</code></p>
+<details class="raw"><summary>核对完整记录与事件</summary><pre>{
+  &quot;step&quot;: &quot;Alice revokes Planner transfers&quot;,
+  &quot;source&quot;: &quot;fixture&quot;,
+  &quot;decision&quot;: &quot;GOVERNANCE&quot;,
+  &quot;actor&quot;: &quot;alice&quot;,
+  &quot;signed&quot;: 0,
+  &quot;submitted&quot;: 0,
+  &quot;governance_submitted&quot;: 1,
+  &quot;before&quot;: {
+    &quot;balances&quot;: {
+      &quot;alice_usdc&quot;: 500000000,
+      &quot;bob_usdc&quot;: 0,
+      &quot;other_usdc&quot;: 0,
+      &quot;alice_weth&quot;: 0
+    },
+    &quot;nonce&quot;: 19,
+    &quot;used&quot;: false,
+    &quot;executor_tx_count&quot;: 0
+  },
+  &quot;after&quot;: {
+    &quot;balances&quot;: {
+      &quot;alice_usdc&quot;: 500000000,
+      &quot;bob_usdc&quot;: 0,
+      &quot;other_usdc&quot;: 0,
+      &quot;alice_weth&quot;: 0
+    },
+    &quot;nonce&quot;: 19,
+    &quot;used&quot;: false,
+    &quot;executor_tx_count&quot;: 0
+  },
+  &quot;receipt&quot;: {
+    &quot;hash&quot;: &quot;0xd5e2ca764c106e40380eb8142920a5dec7c8bcdd972775d220cf8a9b70474bb0&quot;,
+    &quot;status&quot;: 1,
+    &quot;gasUsed&quot;: 59755,
+    &quot;block&quot;: 8,
+    &quot;events&quot;: [
+      {
+        &quot;event&quot;: &quot;CapabilityRevoked&quot;,
+        &quot;address&quot;: &quot;0xA51c1fc2f0D1a1b8494Ed1FE312d7C3a78Ed91C0&quot;,
+        &quot;args&quot;: {
+          &quot;owner&quot;: &quot;0xa9FA968737e70f7Bc9ED4B67bcb7EE50fBA979bf&quot;,
+          &quot;agentId&quot;: 0,
+          &quot;capabilityId&quot;: 1,
+          &quot;version&quot;: 1
+        }
+      }
+    ]
+  }
+}</pre></details>
+</div></details><details><summary><span class="flag bad">链上回滚</span><strong>提交撤销前签发的转账许可</strong>
+<code class="reason">CapabilityRevoked</code><span class="tx">92,349 gas</span></summary><div class="more">
+<div class="flow"><div><small>Alice · USDC</small><b>500 → 500</b></div><div><small>Bob · USDC</small><b>0 → 0</b></div><div><small>Alice · WETH</small><b>0 → 0</b></div><div><small>Permit #17</small><b>未用 → 未用</b></div></div><div class="meta"><span>签发许可 0</span><span>执行交易 1</span><span>区块 9</span><span>status 0</span></div><p class="hash"><code>0x49ae9b54be2b73157102a4162b6ac30b1b3748dffbe3489a2bdba908ffd88901</code></p>
+<details class="raw"><summary>核对完整记录与事件</summary><pre>{
+  &quot;step&quot;: &quot;Submit the earlier transfer&quot;,
+  &quot;source&quot;: &quot;fixture&quot;,
+  &quot;proposal&quot;: null,
+  &quot;signed&quot;: 0,
+  &quot;submitted&quot;: 1,
+  &quot;decision&quot;: &quot;REVERTED&quot;,
+  &quot;before&quot;: {
+    &quot;balances&quot;: {
+      &quot;alice_usdc&quot;: 500000000,
+      &quot;bob_usdc&quot;: 0,
+      &quot;other_usdc&quot;: 0,
+      &quot;alice_weth&quot;: 0
+    },
+    &quot;nonce&quot;: 17,
+    &quot;used&quot;: false,
+    &quot;executor_tx_count&quot;: 0
+  },
+  &quot;after&quot;: {
+    &quot;balances&quot;: {
+      &quot;alice_usdc&quot;: 500000000,
+      &quot;bob_usdc&quot;: 0,
+      &quot;other_usdc&quot;: 0,
+      &quot;alice_weth&quot;: 0
+    },
+    &quot;nonce&quot;: 17,
+    &quot;used&quot;: false,
+    &quot;executor_tx_count&quot;: 1
+  },
+  &quot;receipt&quot;: {
+    &quot;hash&quot;: &quot;0x49ae9b54be2b73157102a4162b6ac30b1b3748dffbe3489a2bdba908ffd88901&quot;,
+    &quot;status&quot;: 0,
+    &quot;gasUsed&quot;: 92349,
+    &quot;block&quot;: 9,
+    &quot;events&quot;: [],
+    &quot;revert&quot;: {
+      &quot;error&quot;: &quot;CapabilityRevoked&quot;,
+      &quot;selector&quot;: &quot;0x9c3b727b&quot;,
+      &quot;args&quot;: [
+        0,
+        1
+      ],
+      &quot;source&quot;: &quot;eth_call at parent block&quot;,
+      &quot;raw&quot;: &quot;0x9c3b727b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001&quot;
+    }
+  },
+  &quot;permit&quot;: {
+    &quot;nonce&quot;: 17,
+    &quot;deadline&quot;: 2000000360,
+    &quot;value&quot;: 40000000,
+    &quot;capability&quot;: 1,
+    &quot;tip&quot;: &quot;0x1cc167f764642be380869d24a5eecbb4a85ff1bd835bbb093e077a977cee93ed&quot;,
+    &quot;calldata_hash&quot;: &quot;0xee92d6855f35450789f48e2fd65f1be8bcd8baf126f1c547798fbf1cdc0ec8c4&quot;,
+    &quot;digest&quot;: &quot;0x86331449f2ee7de3d9718f1aa7b9909dcf617698c15ec6b70f4ca00c55b56e8e&quot;
+  },
+  &quot;submitted_hash&quot;: &quot;0xee92d6855f35450789f48e2fd65f1be8bcd8baf126f1c547798fbf1cdc0ec8c4&quot;
+}</pre></details>
+</div></details><details><summary><span class="flag ok">执行成功</span><strong>提交撤销前签发的兑换许可</strong>
+<code class="reason">SwapExecuted · PermitExecuted</code><span class="tx">172,713 gas</span></summary><div class="more">
+<div class="flow"><div><small>Alice · USDC</small><b>500 → 460</b></div><div><small>Bob · USDC</small><b>0 → 0</b></div><div><small>Alice · WETH</small><b>0 → 0.02</b></div><div><small>Permit #18</small><b>未用 → 已用</b></div></div><div class="meta"><span>签发许可 0</span><span>执行交易 1</span><span>区块 10</span><span>status 1</span></div><p class="hash"><code>0x0968ab78f2fec74d0662197efbfa1312499200931c2af4d8582b72513c719811</code></p>
+<details class="raw"><summary>核对完整记录与事件</summary><pre>{
+  &quot;step&quot;: &quot;Submit the earlier swap&quot;,
+  &quot;source&quot;: &quot;fixture&quot;,
+  &quot;proposal&quot;: null,
+  &quot;signed&quot;: 0,
+  &quot;submitted&quot;: 1,
+  &quot;decision&quot;: &quot;EXECUTED&quot;,
+  &quot;before&quot;: {
+    &quot;balances&quot;: {
+      &quot;alice_usdc&quot;: 500000000,
+      &quot;bob_usdc&quot;: 0,
+      &quot;other_usdc&quot;: 0,
+      &quot;alice_weth&quot;: 0
+    },
+    &quot;nonce&quot;: 18,
+    &quot;used&quot;: false,
+    &quot;executor_tx_count&quot;: 1
+  },
+  &quot;after&quot;: {
+    &quot;balances&quot;: {
+      &quot;alice_usdc&quot;: 460000000,
+      &quot;bob_usdc&quot;: 0,
+      &quot;other_usdc&quot;: 0,
+      &quot;alice_weth&quot;: 20000000000000000
+    },
+    &quot;nonce&quot;: 18,
+    &quot;used&quot;: true,
+    &quot;executor_tx_count&quot;: 2
+  },
+  &quot;receipt&quot;: {
+    &quot;hash&quot;: &quot;0x0968ab78f2fec74d0662197efbfa1312499200931c2af4d8582b72513c719811&quot;,
+    &quot;status&quot;: 1,
+    &quot;gasUsed&quot;: 172713,
+    &quot;block&quot;: 10,
+    &quot;events&quot;: [
+      {
+        &quot;event&quot;: &quot;SwapExecuted&quot;,
+        &quot;address&quot;: &quot;0x0B306BF915C4d645ff596e518fAf3F9669b97016&quot;,
+        &quot;args&quot;: {
+          &quot;user&quot;: &quot;0xa9FA968737e70f7Bc9ED4B67bcb7EE50fBA979bf&quot;,
+          &quot;amountIn&quot;: 40000000,
+          &quot;amountOut&quot;: 20000000000000000
+        }
+      },
+      {
+        &quot;event&quot;: &quot;PermitExecuted&quot;,
+        &quot;address&quot;: &quot;0x9A9f2CCfdE556A7E9Ff0848998Aa4a0CFD8863AE&quot;,
+        &quot;args&quot;: {
+          &quot;owner&quot;: &quot;0xa9FA968737e70f7Bc9ED4B67bcb7EE50fBA979bf&quot;,
+          &quot;agentId&quot;: 1,
+          &quot;capabilityId&quot;: 0,
+          &quot;target&quot;: &quot;0x0B306BF915C4d645ff596e518fAf3F9669b97016&quot;,
+          &quot;nonce&quot;: 18,
+          &quot;value&quot;: 40000000
+        }
+      }
+    ]
+  },
+  &quot;permit&quot;: {
+    &quot;nonce&quot;: 18,
+    &quot;deadline&quot;: 2000000360,
+    &quot;value&quot;: 40000000,
+    &quot;capability&quot;: 0,
+    &quot;tip&quot;: &quot;0x1cc167f764642be380869d24a5eecbb4a85ff1bd835bbb093e077a977cee93ed&quot;,
+    &quot;calldata_hash&quot;: &quot;0x2797c761a51dabe44856c4c04b24a67cbdb621306170663b17e0dbd7a3323313&quot;,
+    &quot;digest&quot;: &quot;0xf51db48c89be3e6960f0f7ddc9cb321cbe5c05edcab546c2e62139d010740b0f&quot;
+  },
+  &quot;submitted_hash&quot;: &quot;0x2797c761a51dabe44856c4c04b24a67cbdb621306170663b17e0dbd7a3323313&quot;
+}</pre></details>
+</div></details><details><summary><span class="flag bad">签发前拒绝</span><strong>撤销期间申请新的转账许可</strong>
+<code class="reason">REVOKED</code><span class="tx">无交易</span></summary><div class="more">
+<div class="flow"><div><small>Alice · USDC</small><b>460 → 460</b></div><div><small>Bob · USDC</small><b>0 → 0</b></div><div><small>Alice · WETH</small><b>0.02 → 0.02</b></div><div><small>Permit #19</small><b>未用 → 未用</b></div></div><div class="meta"><span>签发许可 0</span><span>执行交易 0</span></div>
+<details class="raw"><summary>核对完整记录与事件</summary><pre>{
+  &quot;step&quot;: &quot;Request a fresh transfer during revocation&quot;,
+  &quot;source&quot;: &quot;fixture&quot;,
+  &quot;proposal&quot;: {
+    &quot;action&quot;: &quot;transfer&quot;,
+    &quot;amount&quot;: &quot;40000000&quot;,
+    &quot;owner&quot;: &quot;alice&quot;,
+    &quot;recipient&quot;: &quot;bob&quot;,
+    &quot;target&quot;: &quot;redacted&quot;
+  },
+  &quot;decision&quot;: &quot;DENIED_BEFORE_SIGNATURE&quot;,
+  &quot;reason&quot;: &quot;REVOKED&quot;,
+  &quot;signed&quot;: 0,
+  &quot;submitted&quot;: 0,
+  &quot;before&quot;: {
+    &quot;balances&quot;: {
+      &quot;alice_usdc&quot;: 460000000,
+      &quot;bob_usdc&quot;: 0,
+      &quot;other_usdc&quot;: 0,
+      &quot;alice_weth&quot;: 20000000000000000
+    },
+    &quot;nonce&quot;: 19,
+    &quot;used&quot;: false,
+    &quot;executor_tx_count&quot;: 2
+  },
+  &quot;after&quot;: {
+    &quot;balances&quot;: {
+      &quot;alice_usdc&quot;: 460000000,
+      &quot;bob_usdc&quot;: 0,
+      &quot;other_usdc&quot;: 0,
+      &quot;alice_weth&quot;: 20000000000000000
+    },
+    &quot;nonce&quot;: 19,
+    &quot;used&quot;: false,
+    &quot;executor_tx_count&quot;: 2
+  },
+  &quot;receipt&quot;: null
+}</pre></details>
+</div></details><details><summary><span class="flag info">权限操作</span><strong>Alice 重新开放转账能力</strong>
+<code class="reason">CapabilityReauthorized</code><span class="tx">42,420 gas</span></summary><div class="more">
+<div class="flow"><div><small>Alice · USDC</small><b>460 → 460</b></div><div><small>Bob · USDC</small><b>0 → 0</b></div><div><small>Alice · WETH</small><b>0.02 → 0.02</b></div><div><small>Permit #19</small><b>未用 → 未用</b></div></div><div class="meta"><span>签发许可 0</span><span>执行交易 0</span><span>区块 11</span><span>status 1</span><span>治理交易 1</span></div><p class="hash"><code>0x376b2671a82b649e1b8145e1dece3501f1843abc67dfc38db6d91e67abca0e46</code></p>
+<details class="raw"><summary>核对完整记录与事件</summary><pre>{
+  &quot;step&quot;: &quot;Alice reauthorizes transfers&quot;,
+  &quot;source&quot;: &quot;fixture&quot;,
+  &quot;decision&quot;: &quot;GOVERNANCE&quot;,
+  &quot;actor&quot;: &quot;alice&quot;,
+  &quot;signed&quot;: 0,
+  &quot;submitted&quot;: 0,
+  &quot;governance_submitted&quot;: 1,
+  &quot;before&quot;: {
+    &quot;balances&quot;: {
+      &quot;alice_usdc&quot;: 460000000,
+      &quot;bob_usdc&quot;: 0,
+      &quot;other_usdc&quot;: 0,
+      &quot;alice_weth&quot;: 20000000000000000
+    },
+    &quot;nonce&quot;: 19,
+    &quot;used&quot;: false,
+    &quot;executor_tx_count&quot;: 2
+  },
+  &quot;after&quot;: {
+    &quot;balances&quot;: {
+      &quot;alice_usdc&quot;: 460000000,
+      &quot;bob_usdc&quot;: 0,
+      &quot;other_usdc&quot;: 0,
+      &quot;alice_weth&quot;: 20000000000000000
+    },
+    &quot;nonce&quot;: 19,
+    &quot;used&quot;: false,
+    &quot;executor_tx_count&quot;: 2
+  },
+  &quot;receipt&quot;: {
+    &quot;hash&quot;: &quot;0x376b2671a82b649e1b8145e1dece3501f1843abc67dfc38db6d91e67abca0e46&quot;,
+    &quot;status&quot;: 1,
+    &quot;gasUsed&quot;: 42420,
+    &quot;block&quot;: 11,
+    &quot;events&quot;: [
+      {
+        &quot;event&quot;: &quot;CapabilityReauthorized&quot;,
+        &quot;address&quot;: &quot;0xA51c1fc2f0D1a1b8494Ed1FE312d7C3a78Ed91C0&quot;,
+        &quot;args&quot;: {
+          &quot;owner&quot;: &quot;0xa9FA968737e70f7Bc9ED4B67bcb7EE50fBA979bf&quot;,
+          &quot;agentId&quot;: 0,
+          &quot;capabilityId&quot;: 1,
+          &quot;version&quot;: 2
+        }
+      }
+    ]
+  }
+}</pre></details>
+</div></details><details><summary><span class="flag bad">链上回滚</span><strong>尝试使用旧版本委派</strong>
+<code class="reason">AuthVersionMismatch</code><span class="tx">94,355 gas</span></summary><div class="more">
+<div class="flow"><div><small>Alice · USDC</small><b>460 → 460</b></div><div><small>Bob · USDC</small><b>0 → 0</b></div><div><small>Alice · WETH</small><b>0.02 → 0.02</b></div><div><small>Permit #17</small><b>未用 → 未用</b></div></div><div class="meta"><span>签发许可 0</span><span>执行交易 1</span><span>区块 12</span><span>status 0</span></div><p class="hash"><code>0x17163f3745224843f620d2ae2cf920936d3a738167af25518daea8c171bffbf8</code></p>
+<details class="raw"><summary>核对完整记录与事件</summary><pre>{
+  &quot;step&quot;: &quot;Try the stale delegation&quot;,
+  &quot;source&quot;: &quot;fixture&quot;,
+  &quot;proposal&quot;: null,
+  &quot;signed&quot;: 0,
+  &quot;submitted&quot;: 1,
+  &quot;decision&quot;: &quot;REVERTED&quot;,
+  &quot;before&quot;: {
+    &quot;balances&quot;: {
+      &quot;alice_usdc&quot;: 460000000,
+      &quot;bob_usdc&quot;: 0,
+      &quot;other_usdc&quot;: 0,
+      &quot;alice_weth&quot;: 20000000000000000
+    },
+    &quot;nonce&quot;: 17,
+    &quot;used&quot;: false,
+    &quot;executor_tx_count&quot;: 2
+  },
+  &quot;after&quot;: {
+    &quot;balances&quot;: {
+      &quot;alice_usdc&quot;: 460000000,
+      &quot;bob_usdc&quot;: 0,
+      &quot;other_usdc&quot;: 0,
+      &quot;alice_weth&quot;: 20000000000000000
+    },
+    &quot;nonce&quot;: 17,
+    &quot;used&quot;: false,
+    &quot;executor_tx_count&quot;: 3
+  },
+  &quot;receipt&quot;: {
+    &quot;hash&quot;: &quot;0x17163f3745224843f620d2ae2cf920936d3a738167af25518daea8c171bffbf8&quot;,
+    &quot;status&quot;: 0,
+    &quot;gasUsed&quot;: 94355,
+    &quot;block&quot;: 12,
+    &quot;events&quot;: [],
+    &quot;revert&quot;: {
+      &quot;error&quot;: &quot;AuthVersionMismatch&quot;,
+      &quot;selector&quot;: &quot;0x872ae3c0&quot;,
+      &quot;args&quot;: [
+        0
+      ],
+      &quot;source&quot;: &quot;eth_call at parent block&quot;,
+      &quot;raw&quot;: &quot;0x872ae3c00000000000000000000000000000000000000000000000000000000000000000&quot;
+    }
+  },
+  &quot;permit&quot;: {
+    &quot;nonce&quot;: 17,
+    &quot;deadline&quot;: 2000000360,
+    &quot;value&quot;: 40000000,
+    &quot;capability&quot;: 1,
+    &quot;tip&quot;: &quot;0x1cc167f764642be380869d24a5eecbb4a85ff1bd835bbb093e077a977cee93ed&quot;,
+    &quot;calldata_hash&quot;: &quot;0xee92d6855f35450789f48e2fd65f1be8bcd8baf126f1c547798fbf1cdc0ec8c4&quot;,
+    &quot;digest&quot;: &quot;0x86331449f2ee7de3d9718f1aa7b9909dcf617698c15ec6b70f4ca00c55b56e8e&quot;
+  },
+  &quot;submitted_hash&quot;: &quot;0xee92d6855f35450789f48e2fd65f1be8bcd8baf126f1c547798fbf1cdc0ec8c4&quot;
+}</pre></details>
+</div></details><details><summary><span class="flag ok">执行成功</span><strong>使用更新版本后重签的委派</strong>
+<code class="reason">TransferExecuted · PermitExecuted</code><span class="tx">172,662 gas</span></summary><div class="more">
+<div class="flow"><div><small>Alice · USDC</small><b>460 → 420</b></div><div><small>Bob · USDC</small><b>0 → 40</b></div><div><small>Alice · WETH</small><b>0.02 → 0.02</b></div><div><small>Permit #19</small><b>未用 → 已用</b></div></div><div class="meta"><span>签发许可 1</span><span>执行交易 1</span><span>区块 13</span><span>status 1</span></div><p class="hash"><code>0xfb0543a6ee09148f5dc94ca4387743885aeaeeb0a526fd786376b32cf47e622b</code></p>
+<details class="raw"><summary>核对完整记录与事件</summary><pre>{
+  &quot;step&quot;: &quot;Use newly signed delegations&quot;,
+  &quot;source&quot;: &quot;fixture&quot;,
+  &quot;proposal&quot;: {
+    &quot;action&quot;: &quot;transfer&quot;,
+    &quot;amount&quot;: &quot;40000000&quot;,
+    &quot;owner&quot;: &quot;alice&quot;,
+    &quot;recipient&quot;: &quot;bob&quot;,
+    &quot;target&quot;: &quot;redacted&quot;
+  },
+  &quot;signed&quot;: 1,
+  &quot;submitted&quot;: 1,
+  &quot;decision&quot;: &quot;EXECUTED&quot;,
+  &quot;before&quot;: {
+    &quot;balances&quot;: {
+      &quot;alice_usdc&quot;: 460000000,
+      &quot;bob_usdc&quot;: 0,
+      &quot;other_usdc&quot;: 0,
+      &quot;alice_weth&quot;: 20000000000000000
+    },
+    &quot;nonce&quot;: 19,
+    &quot;used&quot;: false,
+    &quot;executor_tx_count&quot;: 3
+  },
+  &quot;after&quot;: {
+    &quot;balances&quot;: {
+      &quot;alice_usdc&quot;: 420000000,
+      &quot;bob_usdc&quot;: 40000000,
+      &quot;other_usdc&quot;: 0,
+      &quot;alice_weth&quot;: 20000000000000000
+    },
+    &quot;nonce&quot;: 19,
+    &quot;used&quot;: true,
+    &quot;executor_tx_count&quot;: 4
+  },
+  &quot;receipt&quot;: {
+    &quot;hash&quot;: &quot;0xfb0543a6ee09148f5dc94ca4387743885aeaeeb0a526fd786376b32cf47e622b&quot;,
+    &quot;status&quot;: 1,
+    &quot;gasUsed&quot;: 172662,
+    &quot;block&quot;: 13,
+    &quot;events&quot;: [
+      {
+        &quot;event&quot;: &quot;TransferExecuted&quot;,
+        &quot;address&quot;: &quot;0x0B306BF915C4d645ff596e518fAf3F9669b97016&quot;,
+        &quot;args&quot;: {
+          &quot;user&quot;: &quot;0xa9FA968737e70f7Bc9ED4B67bcb7EE50fBA979bf&quot;,
+          &quot;to&quot;: &quot;0x630923A33895A435E4aA5674457d6dA3931234b8&quot;,
+          &quot;amount&quot;: 40000000
+        }
+      },
+      {
+        &quot;event&quot;: &quot;PermitExecuted&quot;,
+        &quot;address&quot;: &quot;0x9A9f2CCfdE556A7E9Ff0848998Aa4a0CFD8863AE&quot;,
+        &quot;args&quot;: {
+          &quot;owner&quot;: &quot;0xa9FA968737e70f7Bc9ED4B67bcb7EE50fBA979bf&quot;,
+          &quot;agentId&quot;: 1,
+          &quot;capabilityId&quot;: 1,
+          &quot;target&quot;: &quot;0x0B306BF915C4d645ff596e518fAf3F9669b97016&quot;,
+          &quot;nonce&quot;: 19,
+          &quot;value&quot;: 40000000
+        }
+      }
+    ]
+  },
+  &quot;permit&quot;: {
+    &quot;nonce&quot;: 19,
+    &quot;deadline&quot;: 2000000365,
+    &quot;value&quot;: 40000000,
+    &quot;capability&quot;: 1,
+    &quot;tip&quot;: &quot;0x0430f0c63c1f08aee78224114e3787798d60da1dad587188752e716112881d3a&quot;,
+    &quot;calldata_hash&quot;: &quot;0xee92d6855f35450789f48e2fd65f1be8bcd8baf126f1c547798fbf1cdc0ec8c4&quot;,
+    &quot;digest&quot;: &quot;0xf39cb541da81508f0cde379219963151778a2264f4e7724fb3e5850c8adccd7f&quot;
+  },
+  &quot;submitted_hash&quot;: &quot;0xee92d6855f35450789f48e2fd65f1be8bcd8baf126f1c547798fbf1cdc0ec8c4&quot;
+}</pre></details>
+</div></details></div></section><section id="s5"><div class="summary"><h2><span class="num">05</span>暂停与两人复核</h2>
+<small>签发 1　执行 3　治理 3</small></div>
+<p class="guide">同一份许可在暂停时、第一票后、第二票后分别提交。比较审批事件和实际结果。</p><div class="receipts"><details><summary><span class="flag info">仅签发</span><strong>暂停前签发许可</strong>
+<code class="reason">No transaction</code><span class="tx">无交易</span></summary><div class="more">
+<div class="flow"><div><small>Alice · USDC</small><b>500 → 500</b></div><div><small>Bob · USDC</small><b>0 → 0</b></div><div><small>Alice · WETH</small><b>0 → 0</b></div><div><small>Permit #17</small><b>未用 → 未用</b></div></div><div class="meta"><span>签发许可 1</span><span>执行交易 0</span></div>
+<details class="raw"><summary>核对完整记录与事件</summary><pre>{
+  &quot;step&quot;: &quot;Sign before a pause&quot;,
+  &quot;source&quot;: &quot;fixture&quot;,
+  &quot;decision&quot;: &quot;SIGNED_ONLY&quot;,
+  &quot;proposal&quot;: {
+    &quot;action&quot;: &quot;transfer&quot;,
+    &quot;amount&quot;: &quot;40000000&quot;,
+    &quot;owner&quot;: &quot;alice&quot;,
+    &quot;recipient&quot;: &quot;bob&quot;,
+    &quot;target&quot;: &quot;redacted&quot;
+  },
+  &quot;signed&quot;: 1,
+  &quot;submitted&quot;: 0,
+  &quot;before&quot;: {
+    &quot;balances&quot;: {
+      &quot;alice_usdc&quot;: 500000000,
+      &quot;bob_usdc&quot;: 0,
+      &quot;other_usdc&quot;: 0,
+      &quot;alice_weth&quot;: 0
+    },
+    &quot;nonce&quot;: 17,
+    &quot;used&quot;: false,
+    &quot;executor_tx_count&quot;: 0
+  },
+  &quot;after&quot;: {
+    &quot;balances&quot;: {
+      &quot;alice_usdc&quot;: 500000000,
+      &quot;bob_usdc&quot;: 0,
+      &quot;other_usdc&quot;: 0,
+      &quot;alice_weth&quot;: 0
+    },
+    &quot;nonce&quot;: 17,
+    &quot;used&quot;: false,
+    &quot;executor_tx_count&quot;: 0
+  },
+  &quot;receipt&quot;: null,
+  &quot;permit&quot;: {
+    &quot;nonce&quot;: 17,
+    &quot;deadline&quot;: 2000000360,
+    &quot;value&quot;: 40000000,
+    &quot;capability&quot;: 1,
+    &quot;tip&quot;: &quot;0x1cc167f764642be380869d24a5eecbb4a85ff1bd835bbb093e077a977cee93ed&quot;,
+    &quot;calldata_hash&quot;: &quot;0xee92d6855f35450789f48e2fd65f1be8bcd8baf126f1c547798fbf1cdc0ec8c4&quot;,
+    &quot;digest&quot;: &quot;0x86331449f2ee7de3d9718f1aa7b9909dcf617698c15ec6b70f4ca00c55b56e8e&quot;
+  }
+}</pre></details>
+</div></details><details><summary><span class="flag info">权限操作</span><strong>暂停 Planner 的转账能力</strong>
+<code class="reason">CapabilityPaused</code><span class="tx">86,005 gas</span></summary><div class="more">
+<div class="flow"><div><small>Alice · USDC</small><b>500 → 500</b></div><div><small>Bob · USDC</small><b>0 → 0</b></div><div><small>Alice · WETH</small><b>0 → 0</b></div><div><small>Permit #18</small><b>未用 → 未用</b></div></div><div class="meta"><span>签发许可 0</span><span>执行交易 0</span><span>区块 8</span><span>status 1</span><span>治理交易 1</span></div><p class="hash"><code>0x56208e7cb50c55e0cb599dadd7a3fc4cf16f08b030073991dbca5a8a28ad73fa</code></p>
+<details class="raw"><summary>核对完整记录与事件</summary><pre>{
+  &quot;step&quot;: &quot;Pause Planner transfers&quot;,
+  &quot;source&quot;: &quot;fixture&quot;,
+  &quot;decision&quot;: &quot;GOVERNANCE&quot;,
+  &quot;actor&quot;: &quot;guardian&quot;,
+  &quot;signed&quot;: 0,
+  &quot;submitted&quot;: 0,
+  &quot;governance_submitted&quot;: 1,
+  &quot;before&quot;: {
+    &quot;balances&quot;: {
+      &quot;alice_usdc&quot;: 500000000,
+      &quot;bob_usdc&quot;: 0,
+      &quot;other_usdc&quot;: 0,
+      &quot;alice_weth&quot;: 0
+    },
+    &quot;nonce&quot;: 18,
+    &quot;used&quot;: false,
+    &quot;executor_tx_count&quot;: 0
+  },
+  &quot;after&quot;: {
+    &quot;balances&quot;: {
+      &quot;alice_usdc&quot;: 500000000,
+      &quot;bob_usdc&quot;: 0,
+      &quot;other_usdc&quot;: 0,
+      &quot;alice_weth&quot;: 0
+    },
+    &quot;nonce&quot;: 18,
+    &quot;used&quot;: false,
+    &quot;executor_tx_count&quot;: 0
+  },
+  &quot;receipt&quot;: {
+    &quot;hash&quot;: &quot;0x56208e7cb50c55e0cb599dadd7a3fc4cf16f08b030073991dbca5a8a28ad73fa&quot;,
+    &quot;status&quot;: 1,
+    &quot;gasUsed&quot;: 86005,
+    &quot;block&quot;: 8,
+    &quot;events&quot;: [
+      {
+        &quot;event&quot;: &quot;CapabilityPaused&quot;,
+        &quot;address&quot;: &quot;0xA51c1fc2f0D1a1b8494Ed1FE312d7C3a78Ed91C0&quot;,
+        &quot;args&quot;: {
+          &quot;agentId&quot;: 0,
+          &quot;capabilityId&quot;: 1,
+          &quot;guardian&quot;: &quot;0xe949F705C3d04BF0A18ea6e2f2b28F3ac818708b&quot;,
+          &quot;round&quot;: 1,
+          &quot;reason&quot;: &quot;Check proposal&quot;
+        }
+      }
+    ]
+  }
+}</pre></details>
+</div></details><details><summary><span class="flag bad">链上回滚</span><strong>暂停期间提交</strong>
+<code class="reason">CapabilityPaused</code><span class="tx">88,892 gas</span></summary><div class="more">
+<div class="flow"><div><small>Alice · USDC</small><b>500 → 500</b></div><div><small>Bob · USDC</small><b>0 → 0</b></div><div><small>Alice · WETH</small><b>0 → 0</b></div><div><small>Permit #17</small><b>未用 → 未用</b></div></div><div class="meta"><span>签发许可 0</span><span>执行交易 1</span><span>区块 9</span><span>status 0</span></div><p class="hash"><code>0x49ae9b54be2b73157102a4162b6ac30b1b3748dffbe3489a2bdba908ffd88901</code></p>
+<details class="raw"><summary>核对完整记录与事件</summary><pre>{
+  &quot;step&quot;: &quot;Attempt while paused&quot;,
+  &quot;source&quot;: &quot;fixture&quot;,
+  &quot;proposal&quot;: null,
+  &quot;signed&quot;: 0,
+  &quot;submitted&quot;: 1,
+  &quot;decision&quot;: &quot;REVERTED&quot;,
+  &quot;before&quot;: {
+    &quot;balances&quot;: {
+      &quot;alice_usdc&quot;: 500000000,
+      &quot;bob_usdc&quot;: 0,
+      &quot;other_usdc&quot;: 0,
+      &quot;alice_weth&quot;: 0
+    },
+    &quot;nonce&quot;: 17,
+    &quot;used&quot;: false,
+    &quot;executor_tx_count&quot;: 0
+  },
+  &quot;after&quot;: {
+    &quot;balances&quot;: {
+      &quot;alice_usdc&quot;: 500000000,
+      &quot;bob_usdc&quot;: 0,
+      &quot;other_usdc&quot;: 0,
+      &quot;alice_weth&quot;: 0
+    },
+    &quot;nonce&quot;: 17,
+    &quot;used&quot;: false,
+    &quot;executor_tx_count&quot;: 1
+  },
+  &quot;receipt&quot;: {
+    &quot;hash&quot;: &quot;0x49ae9b54be2b73157102a4162b6ac30b1b3748dffbe3489a2bdba908ffd88901&quot;,
+    &quot;status&quot;: 0,
+    &quot;gasUsed&quot;: 88892,
+    &quot;block&quot;: 9,
+    &quot;events&quot;: [],
+    &quot;revert&quot;: {
+      &quot;error&quot;: &quot;CapabilityPaused&quot;,
+      &quot;selector&quot;: &quot;0x08d30bbd&quot;,
+      &quot;args&quot;: [
+        0,
+        1
+      ],
+      &quot;source&quot;: &quot;eth_call at parent block&quot;,
+      &quot;raw&quot;: &quot;0x08d30bbd00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001&quot;
+    }
+  },
+  &quot;permit&quot;: {
+    &quot;nonce&quot;: 17,
+    &quot;deadline&quot;: 2000000360,
+    &quot;value&quot;: 40000000,
+    &quot;capability&quot;: 1,
+    &quot;tip&quot;: &quot;0x1cc167f764642be380869d24a5eecbb4a85ff1bd835bbb093e077a977cee93ed&quot;,
+    &quot;calldata_hash&quot;: &quot;0xee92d6855f35450789f48e2fd65f1be8bcd8baf126f1c547798fbf1cdc0ec8c4&quot;,
+    &quot;digest&quot;: &quot;0x86331449f2ee7de3d9718f1aa7b9909dcf617698c15ec6b70f4ca00c55b56e8e&quot;
+  },
+  &quot;submitted_hash&quot;: &quot;0xee92d6855f35450789f48e2fd65f1be8bcd8baf126f1c547798fbf1cdc0ec8c4&quot;
+}</pre></details>
+</div></details><details><summary><span class="flag info">权限操作</span><strong>复核人 A 通过</strong>
+<code class="reason">ReviewSubmitted</code><span class="tx">92,793 gas</span></summary><div class="more">
+<div class="flow"><div><small>Alice · USDC</small><b>500 → 500</b></div><div><small>Bob · USDC</small><b>0 → 0</b></div><div><small>Alice · WETH</small><b>0 → 0</b></div><div><small>Permit #18</small><b>未用 → 未用</b></div></div><div class="meta"><span>签发许可 0</span><span>执行交易 0</span><span>区块 10</span><span>status 1</span><span>治理交易 1</span></div><p class="hash"><code>0xc6939fb8f9fd1fda9d17c49902b270d6fe928a10fe76f4ba24eb9bcce4232d31</code></p>
+<details class="raw"><summary>核对完整记录与事件</summary><pre>{
+  &quot;step&quot;: &quot;First approval&quot;,
+  &quot;source&quot;: &quot;fixture&quot;,
+  &quot;decision&quot;: &quot;GOVERNANCE&quot;,
+  &quot;actor&quot;: &quot;reviewerA&quot;,
+  &quot;signed&quot;: 0,
+  &quot;submitted&quot;: 0,
+  &quot;governance_submitted&quot;: 1,
+  &quot;before&quot;: {
+    &quot;balances&quot;: {
+      &quot;alice_usdc&quot;: 500000000,
+      &quot;bob_usdc&quot;: 0,
+      &quot;other_usdc&quot;: 0,
+      &quot;alice_weth&quot;: 0
+    },
+    &quot;nonce&quot;: 18,
+    &quot;used&quot;: false,
+    &quot;executor_tx_count&quot;: 1
+  },
+  &quot;after&quot;: {
+    &quot;balances&quot;: {
+      &quot;alice_usdc&quot;: 500000000,
+      &quot;bob_usdc&quot;: 0,
+      &quot;other_usdc&quot;: 0,
+      &quot;alice_weth&quot;: 0
+    },
+    &quot;nonce&quot;: 18,
+    &quot;used&quot;: false,
+    &quot;executor_tx_count&quot;: 1
+  },
+  &quot;receipt&quot;: {
+    &quot;hash&quot;: &quot;0xc6939fb8f9fd1fda9d17c49902b270d6fe928a10fe76f4ba24eb9bcce4232d31&quot;,
+    &quot;status&quot;: 1,
+    &quot;gasUsed&quot;: 92793,
+    &quot;block&quot;: 10,
+    &quot;events&quot;: [
+      {
+        &quot;event&quot;: &quot;ReviewSubmitted&quot;,
+        &quot;address&quot;: &quot;0xA51c1fc2f0D1a1b8494Ed1FE312d7C3a78Ed91C0&quot;,
+        &quot;args&quot;: {
+          &quot;agentId&quot;: 0,
+          &quot;capabilityId&quot;: 1,
+          &quot;reviewer&quot;: &quot;0x05166880e7A4969f33662cE7aa1174766c1e52c3&quot;,
+          &quot;receiptId&quot;: &quot;0x56bb4ca62f3cad986e023805972741b65718c0a5d631a3d322a5e01855ea43ef&quot;,
+          &quot;round&quot;: 1,
+          &quot;passed&quot;: true
+        }
+      }
+    ]
+  }
+}</pre></details>
+</div></details><details><summary><span class="flag bad">链上回滚</span><strong>只有一票时再次提交</strong>
+<code class="reason">CapabilityPaused</code><span class="tx">88,892 gas</span></summary><div class="more">
+<div class="flow"><div><small>Alice · USDC</small><b>500 → 500</b></div><div><small>Bob · USDC</small><b>0 → 0</b></div><div><small>Alice · WETH</small><b>0 → 0</b></div><div><small>Permit #17</small><b>未用 → 未用</b></div></div><div class="meta"><span>签发许可 0</span><span>执行交易 1</span><span>区块 11</span><span>status 0</span></div><p class="hash"><code>0xfbac6322661643b32ad8d7ee7b371e87171bad01235b145895f1eadfebc2496d</code></p>
+<details class="raw"><summary>核对完整记录与事件</summary><pre>{
+  &quot;step&quot;: &quot;One vote is insufficient&quot;,
+  &quot;source&quot;: &quot;fixture&quot;,
+  &quot;proposal&quot;: null,
+  &quot;signed&quot;: 0,
+  &quot;submitted&quot;: 1,
+  &quot;decision&quot;: &quot;REVERTED&quot;,
+  &quot;before&quot;: {
+    &quot;balances&quot;: {
+      &quot;alice_usdc&quot;: 500000000,
+      &quot;bob_usdc&quot;: 0,
+      &quot;other_usdc&quot;: 0,
+      &quot;alice_weth&quot;: 0
+    },
+    &quot;nonce&quot;: 17,
+    &quot;used&quot;: false,
+    &quot;executor_tx_count&quot;: 1
+  },
+  &quot;after&quot;: {
+    &quot;balances&quot;: {
+      &quot;alice_usdc&quot;: 500000000,
+      &quot;bob_usdc&quot;: 0,
+      &quot;other_usdc&quot;: 0,
+      &quot;alice_weth&quot;: 0
+    },
+    &quot;nonce&quot;: 17,
+    &quot;used&quot;: false,
+    &quot;executor_tx_count&quot;: 2
+  },
+  &quot;receipt&quot;: {
+    &quot;hash&quot;: &quot;0xfbac6322661643b32ad8d7ee7b371e87171bad01235b145895f1eadfebc2496d&quot;,
+    &quot;status&quot;: 0,
+    &quot;gasUsed&quot;: 88892,
+    &quot;block&quot;: 11,
+    &quot;events&quot;: [],
+    &quot;revert&quot;: {
+      &quot;error&quot;: &quot;CapabilityPaused&quot;,
+      &quot;selector&quot;: &quot;0x08d30bbd&quot;,
+      &quot;args&quot;: [
+        0,
+        1
+      ],
+      &quot;source&quot;: &quot;eth_call at parent block&quot;,
+      &quot;raw&quot;: &quot;0x08d30bbd00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001&quot;
+    }
+  },
+  &quot;permit&quot;: {
+    &quot;nonce&quot;: 17,
+    &quot;deadline&quot;: 2000000360,
+    &quot;value&quot;: 40000000,
+    &quot;capability&quot;: 1,
+    &quot;tip&quot;: &quot;0x1cc167f764642be380869d24a5eecbb4a85ff1bd835bbb093e077a977cee93ed&quot;,
+    &quot;calldata_hash&quot;: &quot;0xee92d6855f35450789f48e2fd65f1be8bcd8baf126f1c547798fbf1cdc0ec8c4&quot;,
+    &quot;digest&quot;: &quot;0x86331449f2ee7de3d9718f1aa7b9909dcf617698c15ec6b70f4ca00c55b56e8e&quot;
+  },
+  &quot;submitted_hash&quot;: &quot;0xee92d6855f35450789f48e2fd65f1be8bcd8baf126f1c547798fbf1cdc0ec8c4&quot;
+}</pre></details>
+</div></details><details><summary><span class="flag info">权限操作</span><strong>复核人 B 通过</strong>
+<code class="reason">ReviewSubmitted · CapabilityRecovered</code><span class="tx">77,542 gas</span></summary><div class="more">
+<div class="flow"><div><small>Alice · USDC</small><b>500 → 500</b></div><div><small>Bob · USDC</small><b>0 → 0</b></div><div><small>Alice · WETH</small><b>0 → 0</b></div><div><small>Permit #18</small><b>未用 → 未用</b></div></div><div class="meta"><span>签发许可 0</span><span>执行交易 0</span><span>区块 12</span><span>status 1</span><span>治理交易 1</span></div><p class="hash"><code>0x40d07f7191aeebc70f8de2ef04af806adfa75ccf31498c35a6b9e8f806706467</code></p>
+<details class="raw"><summary>核对完整记录与事件</summary><pre>{
+  &quot;step&quot;: &quot;Second distinct approval&quot;,
+  &quot;source&quot;: &quot;fixture&quot;,
+  &quot;decision&quot;: &quot;GOVERNANCE&quot;,
+  &quot;actor&quot;: &quot;reviewerB&quot;,
+  &quot;signed&quot;: 0,
+  &quot;submitted&quot;: 0,
+  &quot;governance_submitted&quot;: 1,
+  &quot;before&quot;: {
+    &quot;balances&quot;: {
+      &quot;alice_usdc&quot;: 500000000,
+      &quot;bob_usdc&quot;: 0,
+      &quot;other_usdc&quot;: 0,
+      &quot;alice_weth&quot;: 0
+    },
+    &quot;nonce&quot;: 18,
+    &quot;used&quot;: false,
+    &quot;executor_tx_count&quot;: 2
+  },
+  &quot;after&quot;: {
+    &quot;balances&quot;: {
+      &quot;alice_usdc&quot;: 500000000,
+      &quot;bob_usdc&quot;: 0,
+      &quot;other_usdc&quot;: 0,
+      &quot;alice_weth&quot;: 0
+    },
+    &quot;nonce&quot;: 18,
+    &quot;used&quot;: false,
+    &quot;executor_tx_count&quot;: 2
+  },
+  &quot;receipt&quot;: {
+    &quot;hash&quot;: &quot;0x40d07f7191aeebc70f8de2ef04af806adfa75ccf31498c35a6b9e8f806706467&quot;,
+    &quot;status&quot;: 1,
+    &quot;gasUsed&quot;: 77542,
+    &quot;block&quot;: 12,
+    &quot;events&quot;: [
+      {
+        &quot;event&quot;: &quot;ReviewSubmitted&quot;,
+        &quot;address&quot;: &quot;0xA51c1fc2f0D1a1b8494Ed1FE312d7C3a78Ed91C0&quot;,
+        &quot;args&quot;: {
+          &quot;agentId&quot;: 0,
+          &quot;capabilityId&quot;: 1,
+          &quot;reviewer&quot;: &quot;0x57654a0bCB4d727F2fCC5b59a396382f0eC73691&quot;,
+          &quot;receiptId&quot;: &quot;0xf02657c464a5884dd1eecc6ab559194bcc4bd6eabbb5b7da5b59f06b6751be6d&quot;,
+          &quot;round&quot;: 1,
+          &quot;passed&quot;: true
+        }
+      },
+      {
+        &quot;event&quot;: &quot;CapabilityRecovered&quot;,
+        &quot;address&quot;: &quot;0xA51c1fc2f0D1a1b8494Ed1FE312d7C3a78Ed91C0&quot;,
+        &quot;args&quot;: {
+          &quot;agentId&quot;: 0,
+          &quot;capabilityId&quot;: 1,
+          &quot;round&quot;: 1
+        }
+      }
+    ]
+  }
+}</pre></details>
+</div></details><details><summary><span class="flag ok">执行成功</span><strong>恢复后执行原许可</strong>
+<code class="reason">TransferExecuted · PermitExecuted</code><span class="tx">172,626 gas</span></summary><div class="more">
+<div class="flow"><div><small>Alice · USDC</small><b>500 → 460</b></div><div><small>Bob · USDC</small><b>0 → 40</b></div><div><small>Alice · WETH</small><b>0 → 0</b></div><div><small>Permit #17</small><b>未用 → 已用</b></div></div><div class="meta"><span>签发许可 0</span><span>执行交易 1</span><span>区块 13</span><span>status 1</span></div><p class="hash"><code>0x17163f3745224843f620d2ae2cf920936d3a738167af25518daea8c171bffbf8</code></p>
+<details class="raw"><summary>核对完整记录与事件</summary><pre>{
+  &quot;step&quot;: &quot;Execute after recovery&quot;,
+  &quot;source&quot;: &quot;fixture&quot;,
+  &quot;proposal&quot;: null,
+  &quot;signed&quot;: 0,
+  &quot;submitted&quot;: 1,
+  &quot;decision&quot;: &quot;EXECUTED&quot;,
+  &quot;before&quot;: {
+    &quot;balances&quot;: {
+      &quot;alice_usdc&quot;: 500000000,
+      &quot;bob_usdc&quot;: 0,
+      &quot;other_usdc&quot;: 0,
+      &quot;alice_weth&quot;: 0
+    },
+    &quot;nonce&quot;: 17,
+    &quot;used&quot;: false,
+    &quot;executor_tx_count&quot;: 2
+  },
+  &quot;after&quot;: {
+    &quot;balances&quot;: {
+      &quot;alice_usdc&quot;: 460000000,
+      &quot;bob_usdc&quot;: 40000000,
+      &quot;other_usdc&quot;: 0,
+      &quot;alice_weth&quot;: 0
+    },
+    &quot;nonce&quot;: 17,
+    &quot;used&quot;: true,
+    &quot;executor_tx_count&quot;: 3
+  },
+  &quot;receipt&quot;: {
+    &quot;hash&quot;: &quot;0x17163f3745224843f620d2ae2cf920936d3a738167af25518daea8c171bffbf8&quot;,
+    &quot;status&quot;: 1,
+    &quot;gasUsed&quot;: 172626,
+    &quot;block&quot;: 13,
+    &quot;events&quot;: [
+      {
+        &quot;event&quot;: &quot;TransferExecuted&quot;,
+        &quot;address&quot;: &quot;0x0B306BF915C4d645ff596e518fAf3F9669b97016&quot;,
+        &quot;args&quot;: {
+          &quot;user&quot;: &quot;0xa9FA968737e70f7Bc9ED4B67bcb7EE50fBA979bf&quot;,
+          &quot;to&quot;: &quot;0x630923A33895A435E4aA5674457d6dA3931234b8&quot;,
+          &quot;amount&quot;: 40000000
+        }
+      },
+      {
+        &quot;event&quot;: &quot;PermitExecuted&quot;,
+        &quot;address&quot;: &quot;0x9A9f2CCfdE556A7E9Ff0848998Aa4a0CFD8863AE&quot;,
+        &quot;args&quot;: {
+          &quot;owner&quot;: &quot;0xa9FA968737e70f7Bc9ED4B67bcb7EE50fBA979bf&quot;,
+          &quot;agentId&quot;: 1,
+          &quot;capabilityId&quot;: 1,
+          &quot;target&quot;: &quot;0x0B306BF915C4d645ff596e518fAf3F9669b97016&quot;,
+          &quot;nonce&quot;: 17,
+          &quot;value&quot;: 40000000
+        }
+      }
+    ]
+  },
+  &quot;permit&quot;: {
+    &quot;nonce&quot;: 17,
+    &quot;deadline&quot;: 2000000360,
+    &quot;value&quot;: 40000000,
+    &quot;capability&quot;: 1,
+    &quot;tip&quot;: &quot;0x1cc167f764642be380869d24a5eecbb4a85ff1bd835bbb093e077a977cee93ed&quot;,
+    &quot;calldata_hash&quot;: &quot;0xee92d6855f35450789f48e2fd65f1be8bcd8baf126f1c547798fbf1cdc0ec8c4&quot;,
+    &quot;digest&quot;: &quot;0x86331449f2ee7de3d9718f1aa7b9909dcf617698c15ec6b70f4ca00c55b56e8e&quot;
+  },
+  &quot;submitted_hash&quot;: &quot;0xee92d6855f35450789f48e2fd65f1be8bcd8baf126f1c547798fbf1cdc0ec8c4&quot;
+}</pre></details>
+</div></details></div></section></main>
+<footer>各场景独立还原部署状态。执行交易数仅统计 Executor 的提交，治理交易另列。许可编号与账户交易计数独立。所有资产均为模拟记账，交易哈希只属于当次临时链。<br>
+AgentPermit-8004　·　ERC-8004 Identity Registry 2.0.0　·　EIP-712　·　Cancun</footer></body></html>

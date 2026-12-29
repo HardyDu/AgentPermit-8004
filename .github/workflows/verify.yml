@@ -34,8 +34,9 @@ jobs:
           forge build
           forge test -vvv
           forge snapshot --check
+          FOUNDRY_PROFILE=explore forge test --match-contract PermitGatewayFuzzTest -vv
           python tools/invariant_coverage.py
       - name: Measure mined transaction gas
         run: |
           source tools/use-foundry.sh
-          python -m demo.gas --output .local/gas.json
+          python -m demo.gas --output .local/gas.json --check docs/evidence/M4-gas.json

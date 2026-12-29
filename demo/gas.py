@@ -45,13 +45,21 @@ def measure():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--check", type=Path, help="Compare all eight gas and signed transaction pairs")
     args = parser.parse_args()
     result = measure()
     for row in result["rows"]:
         print(f'{row["action"]:8} {row["hops"]} hops  {row["gasUsed"]:>7} gas  delta {row["delta"]}')
+    if args.check:
+        saved = json.loads(args.check.read_text(encoding="utf-8"))
+        keys = ("action", "hops", "gasUsed", "transactionHash", "status")
+        expected = [tuple(row[k] for k in keys) for row in saved["rows"]]
+        observed = [tuple(row[k] for k in keys) for row in result["rows"]]
+        require(len(observed) == 8 and expected == observed, "Mined gas or signed transactions changed")
+        print("All eight signed transactions and gas values match the recorded deployment.")
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+        args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

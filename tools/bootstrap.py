@@ -1,4 +1,4 @@
-"""Install verified dependencies locally. On Windows x64 also install Foundry and solc."""
+"""Install verified libraries and x64 Windows/Linux tools in the project only."""
 import hashlib
 import json
 import platform
@@ -54,13 +54,20 @@ def main():
     CACHE.mkdir(exist_ok=True, parents=True)
     library("forge-std", "src")
     library("openzeppelin-contracts", "contracts")
-    if sys.platform == "win32" and platform.machine().lower() in ("amd64", "x86_64"):
+    if sys.platform in ("win32", "linux") and platform.machine().lower() in ("amd64", "x86_64"):
+        suffix = ".exe" if sys.platform == "win32" else ""
+        target = "" if sys.platform == "win32" else "-linux"
         for name in ("forge", "cast", "anvil"):
-            with tarfile.open(archive(name), "r:gz") as package:
-                binary = package.extractfile(f"package/bin/{name}.exe").read()
-                install(BIN / (name + ".exe"), binary)
-        install(BIN / "solc.exe", archive("solc").read_bytes())
-        print("Verified Windows tools. Run: . ./tools/Use-Foundry.ps1")
+            with tarfile.open(archive(name + target), "r:gz") as package:
+                binary = package.extractfile(f"package/bin/{name}{suffix}").read()
+                install(BIN / (name + suffix), binary)
+        install(BIN / ("solc" + suffix), archive("solc" + target).read_bytes())
+        if sys.platform == "linux":
+            for name in ("forge", "cast", "anvil", "solc"):
+                (BIN / name).chmod(0o755)
+            print("Verified Linux tools. Run: source tools/use-foundry.sh")
+        else:
+            print("Verified Windows tools. Run: . ./tools/Use-Foundry.ps1")
     else:
         print("Use Foundry 1.7.1 and solc 0.8.24 for this platform.")
 

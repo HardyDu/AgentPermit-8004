@@ -1,0 +1,91 @@
+{
+  "chainId": 31337,
+  "evm": "cancun",
+  "compiler": "0.8.24",
+  "runs": 200,
+  "viaIR": true,
+  "referenceIdentity": "2.0.0",
+  "deployment": {
+    "gateway": "0x9A9f2CCfdE556A7E9Ff0848998Aa4a0CFD8863AE",
+    "registry": "0xA51c1fc2f0D1a1b8494Ed1FE312d7C3a78Ed91C0",
+    "vault": "0x0B306BF915C4d645ff596e518fAf3F9669b97016",
+    "identity": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+    "deployment_transactions": 19
+  },
+  "nonce": 17,
+  "input": 40000000,
+  "rows": [
+    {
+      "action": "transfer",
+      "hops": 1,
+      "gasUsed": 142489,
+      "delta": null,
+      "status": 1,
+      "transactionHash": "0xdb691003d9374bab046ff5e47404fd7b24e7f741eafc1c2b327c50506873988e",
+      "block": 6
+    },
+    {
+      "action": "transfer",
+      "hops": 2,
+      "gasUsed": 172626,
+      "delta": 30137,
+      "status": 1,
+      "transactionHash": "0x49ae9b54be2b73157102a4162b6ac30b1b3748dffbe3489a2bdba908ffd88901",
+      "block": 6
+    },
+    {
+      "action": "transfer",
+      "hops": 3,
+      "gasUsed": 203056,
+      "delta": 30430,
+      "status": 1,
+      "transactionHash": "0x3a34ad5efd367c2e551fd78cea6de231beb68642a25a5e0b083904b2d72c9ddc",
+      "block": 6
+    },
+    {
+      "action": "transfer",
+      "hops": 4,
+      "gasUsed": 233646,
+      "delta": 30590,
+      "status": 1,
+      "transactionHash": "0x7828805961d76521fbc846f95cf11bc576315455dc396d01d19a7e07243bd665",
+      "block": 6
+    },
+    {
+      "action": "swap",
+      "hops": 1,
+      "gasUsed": 142551,
+      "delta": null,
+      "status": 1,
+      "transactionHash": "0x4bfd3e8368bbefd99c7f008313cb62c67f7b6c26ec769eccdf62454fe49ce32b",
+      "block": 6
+    },
+    {
+      "action": "swap",
+      "hops": 2,
+      "gasUsed": 172713,
+      "delta": 30162,
+      "status": 1,
+      "transactionHash": "0x1f5b46be952383995503d6adc9a2fc68ad21993fb487464dec594e655b38a37e",
+      "block": 6
+    },
+    {
+      "action": "swap",
+      "hops": 3,
+      "gasUsed": 203107,
+      "delta": 30394,
+      "status": 1,
+      "transactionHash": "0x12a811b053dacaa3ded9e6f9bc41bc3ea1f4f0459586415f207cdc9aa9c4c804",
+      "block": 6
+    },
+    {
+      "action": "swap",
+      "hops": 4,
+      "gasUsed": 233698,
+      "delta": 30591,
+      "status": 1,
+      "transactionHash": "0x6979ccc8c1a9dbe860697981b974879416f7cdea2309d72d7b69ab6bb266baae",
+      "block": 6
+    }
+  ]
+}

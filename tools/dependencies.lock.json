@@ -30,5 +30,25 @@
     "commit": "69c8def5f222ff96f2b5beff05dfba996368aa79",
     "url": "https://codeload.github.com/OpenZeppelin/openzeppelin-contracts/zip/69c8def5f222ff96f2b5beff05dfba996368aa79",
     "sha256": "cf206d565755f8bc72858190d243ea7edea99728a5d2819dec4b687e1f4d3671"
+  },
+  "forge-linux": {
+    "version": "1.7.1",
+    "url": "https://registry.npmjs.org/@foundry-rs/forge-linux-amd64/-/forge-linux-amd64-1.7.1.tgz",
+    "sha256": "9f63cb0f5a1d7b87ed434eab8103ea172ec8d233acbc832e010edc3fd90ef94b"
+  },
+  "cast-linux": {
+    "version": "1.7.1",
+    "url": "https://registry.npmjs.org/@foundry-rs/cast-linux-amd64/-/cast-linux-amd64-1.7.1.tgz",
+    "sha256": "fa941f48eab909a4cdf83955de56a81e96268e845c98c3a014784a1cdb95cb95"
+  },
+  "anvil-linux": {
+    "version": "1.7.1",
+    "url": "https://registry.npmjs.org/@foundry-rs/anvil-linux-amd64/-/anvil-linux-amd64-1.7.1.tgz",
+    "sha256": "5727dd8f08f3bf6dde4ec1d9832e87c43f9315ef824bff1ab18486bf51bc7af3"
+  },
+  "solc-linux": {
+    "version": "0.8.24",
+    "url": "https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.8.24+commit.e11b9ed9",
+    "sha256": "fb03a29a517452b9f12bcf459ef37d0a543765bb3bbc911e70a87d6a37c30d5f"
   }
 }

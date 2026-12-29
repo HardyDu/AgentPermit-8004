@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import {Test} from "forge-std/Test.sol";
+import {CommonBase} from "forge-std/Base.sol";
 import {IERC8004IdentityRegistry} from "../../src/interfaces/IERC8004IdentityRegistry.sol";
 
 interface IReferenceBootstrap {
@@ -18,8 +18,8 @@ interface IReferenceIdentity is IERC8004IdentityRegistry {
     function isAuthorizedOrOwner(address operator, uint256 agentId) external view returns (bool);
 }
 
-/// @dev Shared by the M1 ownership tests and the M2 end-to-end gateway test.
-abstract contract ReferenceIdentityFixture is Test {
+/// @dev The interoperability tests and local deployment use the same pinned upstream proxy.
+abstract contract ReferenceIdentityFixture is CommonBase {
     function _deployReferenceIdentity() internal returns (IReferenceIdentity identity) {
         string memory fixture = vm.readFile("test/fixtures/identity/creation.json");
         address bootstrap = _deploy(vm.parseJsonBytes(fixture, ".HardhatMinimalUUPS"));
@@ -30,13 +30,13 @@ abstract contract ReferenceIdentityFixture is Test {
         IReferenceBootstrap(proxy)
             .upgradeToAndCall(implementation, abi.encodeCall(IReferenceIdentity.initialize, ()));
         identity = IReferenceIdentity(proxy);
-        assertEq(identity.getVersion(), "2.0.0");
+        require(keccak256(bytes(identity.getVersion())) == keccak256("2.0.0"), "Wrong registry version");
     }
 
     function _deploy(bytes memory creationCode) private returns (address deployed) {
         assembly ("memory-safe") {
             deployed := create(0, add(creationCode, 0x20), mload(creationCode))
         }
-        assertGt(deployed.code.length, 0, "Failed to deploy the upstream contract");
+        require(deployed.code.length > 0, "Failed to deploy the upstream contract");
     }
 }

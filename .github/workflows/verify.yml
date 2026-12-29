@@ -1,0 +1,41 @@
+name: Verify
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  local-evm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      PYTHONUTF8: "1"
+      NO_COLOR: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install digest-verified tools and pinned Python dependencies
+        run: |
+          python tools/bootstrap.py
+          python -m pip install --only-binary=:all: -r demo/requirements.txt
+          python -m pip check
+      - name: Compile, test and compare snapshots
+        run: |
+          source tools/use-foundry.sh
+          forge fmt --check
+          forge build
+          forge test -vvv
+          forge snapshot --check
+          python tools/invariant_coverage.py
+      - name: Measure mined transaction gas
+        run: |
+          source tools/use-foundry.sh
+          python -m demo.gas --output .local/gas.json

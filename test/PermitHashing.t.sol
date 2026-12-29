@@ -14,6 +14,15 @@ interface ITypedDataVm {
 }
 
 contract PermitHashingTest is Test {
+    function test_TypeHashesMatchPublishedWireSchema() public pure {
+        assertEq(
+            T.DELEGATION_HOP_TYPEHASH, 0xe476b7ee4600fc0865f1c72578eec5d26049416abb7559d80e1a455b8585239b
+        );
+        assertEq(
+            T.EXECUTION_PERMIT_TYPEHASH, 0xe1944fa0912abc4ca90822cac6bf66db9c4d9759a746ed70f597f901c4b49d15
+        );
+    }
+
     address private constant ALICE = 0x1111111111111111111111111111111111111111;
     address private constant PLANNER = 0x2222222222222222222222222222222222222222;
     address private constant EXECUTOR = 0x3333333333333333333333333333333333333333;

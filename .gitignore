@@ -4,6 +4,12 @@
 /out/
 /cache/
 /broadcast/
+/.venv/
+/.pytest_cache/
+/.ruff_cache/
+/.coverage
+.DS_Store
+Thumbs.db
 __pycache__/
 *.pyc
 

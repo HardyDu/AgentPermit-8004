@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
+import {Test} from "forge-std/Test.sol";
 import {IReferenceIdentity, ReferenceIdentityFixture} from "./helpers/ReferenceIdentityFixture.sol";
 import {AgentDelegationRegistry} from "../src/AgentDelegationRegistry.sol";
 
 /// @dev Deploy the upstream ERC-8004 test bootstrap, proxy and implementation in Forge's local EVM.
-contract IdentityInteropTest is ReferenceIdentityFixture {
+contract IdentityInteropTest is Test, ReferenceIdentityFixture {
     string private constant AGENT_URI = "https://example.org/agent.json";
 
     address private admin = makeAddr("protocolAdmin");

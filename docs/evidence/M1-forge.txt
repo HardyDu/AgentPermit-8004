@@ -1,0 +1,71 @@
+2026-12-28 | Windows x64 | Forge 1.7.1 | solc 0.8.24+commit.e11b9ed9
+
+$ forge build --force
+Compiling 42 files with Solc 0.8.24
+Solc 0.8.24 finished in 22.27s
+Compiler run successful!
+
+$ forge build
+No files changed, compilation skipped
+
+$ forge fmt --check
+(exit code 0, no output)
+
+$ forge test -vvv
+No files changed, compilation skipped
+
+Ran 11 tests for test/ReviewRecovery.t.sol:ReviewRecoveryTest
+[PASS] test_ApproverCanReportFailureAndResetTheRound() (gas: 152903)
+[PASS] test_FailureStartsANewRoundAndNeverRecyclesReceiptIds() (gas: 244589)
+[PASS] test_OnlyAuthorizedNonControllerCanReview() (gas: 99641)
+[PASS] test_OnlyGuardianCanPauseAndCannotEraseAValidFirstVote() (gas: 147434)
+[PASS] test_OwnershipChangeRequiresRestartAndExcludesBothControllers() (gas: 275927)
+[PASS] test_PauseAndRecoveryLeaveOtherScopesAndOwnerRevocationIntact() (gas: 245453)
+[PASS] test_PermanentRevocationCannotBeClearedByReviewOrRestart() (gas: 174852)
+[PASS] test_ReceiptIdsAreGlobalAndReviewerVotesAreDistinct() (gas: 235681)
+[PASS] test_RejectsReviewOrRestartOutsideAPause() (gas: 46495)
+[PASS] test_RestoringReviewerStatusCannotReviveAnOldVote() (gas: 204394)
+[PASS] test_ReviewerRemovalInvalidatesFirstVoteAndAllowsRestart() (gas: 227142)
+Suite result: ok. 11 passed; 0 failed; 0 skipped; finished in 4.79ms (9.20ms CPU time)
+
+Ran 13 tests for test/Registry.t.sol:RegistryTest
+[PASS] test_AuthorizationEventsAndRepeatedTransitions() (gas: 76452)
+[PASS] test_DeploymentRejectsInvalidRolesOrIdentitySource() (gas: 164600)
+[PASS] test_GuardianUpdatesOnlySelectedTargetAcrossMultiplePolicyChanges() (gas: 112061)
+[PASS] test_OnlyAdminCanManageReviewers() (gas: 65974)
+[PASS] test_OnlyAdminOrGuardianCanUpdateANonzeroPolicyTarget() (gas: 54374)
+[PASS] test_OnlyCurrentOwnerControlsAnActiveAgent() (gas: 80410)
+[PASS] test_OtherAccountsCannotClearAliceRevocation() (gas: 95685)
+[PASS] test_OwnerReauthorizationCannotClearGuardianPause() (gas: 109247)
+[PASS] test_PermanentRevocationCannotBeReversedByAnOwner() (gas: 104179)
+[PASS] test_RevocationIsScopedToOneOwnerAgentAndCapability() (gas: 101846)
+[PASS] test_UnknownIdentityCannotEnterGovernance() (gas: 45206)
+[PASS] test_UnreadableOrMalformedOwnershipNeverEstablishesControl() (gas: 33478)
+[PASS] test_UnsupportedCapabilitiesRejectReadsAndWrites() (gas: 20774)
+Suite result: ok. 13 passed; 0 failed; 0 skipped; finished in 4.52ms (18.03ms CPU time)
+
+Ran 4 tests for test/IdentityInterop.t.sol:IdentityInteropTest
+[PASS] test_ProtocolRevocationSurvivesTransferAndLeavesReferenceNftIntact() (gas: 180969)
+[PASS] test_ReferenceOperatorCanManageIdentityButIsNotController() (gas: 185593)
+[PASS] test_ReferenceRegistrationUsesReturnedIdAndCurrentOwner() (gas: 173511)
+[PASS] test_ReferenceTransferUpdatesControllerWithoutCachedOwnership() (gas: 158789)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 5.64ms (1.46ms CPU time)
+
+Ran 3 test suites in 14.81ms (14.95ms CPU time): 28 tests passed, 0 failed, 0 skipped (28 total tests)
+
+$ forge test --match-contract IdentityInteropTest -vvv
+No files changed, compilation skipped
+
+Ran 4 tests for test/IdentityInterop.t.sol:IdentityInteropTest
+[PASS] test_ProtocolRevocationSurvivesTransferAndLeavesReferenceNftIntact() (gas: 180969)
+[PASS] test_ReferenceOperatorCanManageIdentityButIsNotController() (gas: 185593)
+[PASS] test_ReferenceRegistrationUsesReturnedIdAndCurrentOwner() (gas: 173511)
+[PASS] test_ReferenceTransferUpdatesControllerWithoutCachedOwnership() (gas: 158789)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 3.93ms (2.00ms CPU time)
+
+Ran 1 test suite in 6.43ms (3.93ms CPU time): 4 tests passed, 0 failed, 0 skipped (4 total tests)
+
+$ python tools/interop/rebuild.py --solc $env:FOUNDRY_SOLC
+ERC1967Proxy 690 bytes, SHA-256 37324f01d4e49e553b733201332312e7a2deceb6a7a96b27a0ec59dba0d2ca4f
+HardhatMinimalUUPS 2327 bytes, SHA-256 11c49b2196389c8a5b65aa11f330f340cf375f5db4eced00679fd5bc1874148e
+IdentityRegistryUpgradeable 14688 bytes, SHA-256 d88ee306e473605d957d6fe2ebb67fe57a511069a8c8eedccb7977d5424d895f

@@ -1,0 +1,173 @@
+No files changed, compilation skipped
+
+Ran 1 test for test/DelegationAndPermit.t.sol:DelegationAndPermitTest
+[PASS] test_HappyPath_TwoHopSwapAndTransfer() (gas: 344977)
+Traces:
+  [350577] DelegationAndPermitTest::test_HappyPath_TwoHopSwapAndTransfer()
+    ├─ [3169] Registry::getCapabilityAuthVersion(alice: [0x328809Bc894f92807417D2dAD6b7C998c1aFdac6], 0, 0) [staticcall]
+    │   └─ ← [Return] 0
+    ├─ [3169] Registry::getCapabilityAuthVersion(alice: [0x328809Bc894f92807417D2dAD6b7C998c1aFdac6], 0, 1) [staticcall]
+    │   └─ ← [Return] 0
+    ├─ [3169] Registry::getCapabilityAuthVersion(alice: [0x328809Bc894f92807417D2dAD6b7C998c1aFdac6], 1, 0) [staticcall]
+    │   └─ ← [Return] 0
+    ├─ [3169] Registry::getCapabilityAuthVersion(alice: [0x328809Bc894f92807417D2dAD6b7C998c1aFdac6], 1, 1) [staticcall]
+    │   └─ ← [Return] 0
+    ├─ [0] VM::sign("<pk>", 0xad1f3b4512783a67e8e21ce66731b1647e9a2a75da0efc8e57faf54e789e2a66) [staticcall]
+    │   └─ ← [Return] 27, 0xfe4ae90e0b213c3fb37d366e538da1fd1bf137c9c423a15223948fd22c79fff9, 0x48c9282a8fc58270ec1090fa1d568a084e1cc5108da60dece73f869416fa8500
+    ├─ [0] VM::sign("<pk>", 0x69509a0f8f45ac4e650d6365ba9428216628add04f830ccb41e34ed7a5412c20) [staticcall]
+    │   └─ ← [Return] 27, 0x49fb4772d339cedfa97ecc6d5a4f3cb0ab35bd90756491f5b6edf3145eb79a58, 0x729ae8c1639437f3fa3fed96e4bb9a12eea3cda725d6defeb0b3263526661d2a
+    ├─ [1169] Registry::getCapabilityAuthVersion(alice: [0x328809Bc894f92807417D2dAD6b7C998c1aFdac6], 1, 1) [staticcall]
+    │   └─ ← [Return] 0
+    ├─ [2879] Registry::getPolicyVersion(Vault: [0xF62849F9A0B5Bf2913b396098F7c7019b51A820a]) [staticcall]
+    │   └─ ← [Return] 0
+    ├─ [0] VM::sign("<pk>", 0x0e19822b713fbc34d9ee9bd8588ab0266a1b7229fe9cefce24680317049dac81) [staticcall]
+    │   └─ ← [Return] 27, 0x1866e95e91b10fc2ad7a7dfa3752be06b6e713c59efa89a9a3cc0b5cd4fdba13, 0x19c619052f16b01218f27ece3a81b6afa1a577a0631d9fb3fde537d92939dd2e
+    ├─ [1169] Registry::getCapabilityAuthVersion(alice: [0x328809Bc894f92807417D2dAD6b7C998c1aFdac6], 1, 0) [staticcall]
+    │   └─ ← [Return] 0
+    ├─ [879] Registry::getPolicyVersion(Vault: [0xF62849F9A0B5Bf2913b396098F7c7019b51A820a]) [staticcall]
+    │   └─ ← [Return] 0
+    ├─ [0] VM::sign("<pk>", 0x7b48ed8efa128c2532107eb0193256fc57d7e9647c0eab418fb873f1df3cd6eb) [staticcall]
+    │   └─ ← [Return] 27, 0xa57b5979b12fe5d8ec56f56fd274c362c356a4693f8412ae3081571b1a63aa73, 0x637fd1dce03efc9b396320d6466943f82d249d24c7acfb0dec83ef7e025b80ec
+    ├─ [0] VM::assertEq(0xc03804d878139ba0fcedcc20183d2d1ca72c6214071efe438991265b00ef86cf, 0xc03804d878139ba0fcedcc20183d2d1ca72c6214071efe438991265b00ef86cf) [staticcall]
+    │   └─ ← [Return]
+    ├─ [2508] Vault::balanceOf(alice: [0x328809Bc894f92807417D2dAD6b7C998c1aFdac6]) [staticcall]
+    │   └─ ← [Return] 500000000 [5e8]
+    ├─ [0] VM::assertEq(500000000 [5e8], 500000000 [5e8]) [staticcall]
+    │   └─ ← [Return]
+    ├─ [2508] Vault::balanceOf(bob: [0x1D96F2f6BeF1202E4Ce1Ff6Dad0c2CB002861d3e]) [staticcall]
+    │   └─ ← [Return] 0
+    ├─ [0] VM::assertEq(0, 0) [staticcall]
+    │   └─ ← [Return]
+    ├─ [2438] Gateway::usedNonces(alice: [0x328809Bc894f92807417D2dAD6b7C998c1aFdac6], 17) [staticcall]
+    │   └─ ← [Return] false
+    ├─ [0] VM::assertFalse(false) [staticcall]
+    │   └─ ← [Return]
+    ├─ [2438] Gateway::usedNonces(alice: [0x328809Bc894f92807417D2dAD6b7C998c1aFdac6], 18) [staticcall]
+    │   └─ ← [Return] false
+    ├─ [0] VM::assertFalse(false) [staticcall]
+    │   └─ ← [Return]
+    ├─ [0] VM::expectEmit(Vault: [0xF62849F9A0B5Bf2913b396098F7c7019b51A820a])
+    │   └─ ← [Return]
+    ├─ emit TransferExecuted(user: alice: [0x328809Bc894f92807417D2dAD6b7C998c1aFdac6], to: bob: [0x1D96F2f6BeF1202E4Ce1Ff6Dad0c2CB002861d3e], amount: 40000000 [4e7])
+    ├─ [0] VM::expectEmit(Gateway: [0x5991A2dF15A8F6A256D3Ec51E99254Cd3fb576A9])
+    │   └─ ← [Return]
+    ├─ emit PermitExecuted(owner: alice: [0x328809Bc894f92807417D2dAD6b7C998c1aFdac6], agentId: 1, capabilityId: 1, target: Vault: [0xF62849F9A0B5Bf2913b396098F7c7019b51A820a], nonce: 17, value: 40000000 [4e7])
+    ├─ [0] VM::prank(executor: [0x4AFF9DA56beE9417ae4be3933b24f77b3E29CA30])
+    │   └─ ← [Return]
+    ├─ [116234] Gateway::executeWithPermit([DelegationHop({ hopIndex: 0, delegator: 0x328809Bc894f92807417D2dAD6b7C998c1aFdac6, delegatee: 0xD745a8A6e07E930411D4a5280aef541968138EC7, agentId: 0, allowedCapsMask: 3, maxValuePerCall: 100000000 [1e8], allowedTarget: 0xF62849F9A0B5Bf2913b396098F7c7019b51A820a, allowedRecipient: 0x1D96F2f6BeF1202E4Ce1Ff6Dad0c2CB002861d3e, minOutFloor: 10000000000000000 [1e16], swapAuthVersion: 0, transferAuthVersion: 0, prevHopHash: 0x0000000000000000000000000000000000000000000000000000000000000000, deadline: 2000001800 [2e9], signature: 0xfe4ae90e0b213c3fb37d366e538da1fd1bf137c9c423a15223948fd22c79fff948c9282a8fc58270ec1090fa1d568a084e1cc5108da60dece73f869416fa85001b }), DelegationHop({ hopIndex: 1, delegator: 0xD745a8A6e07E930411D4a5280aef541968138EC7, delegatee: 0x4AFF9DA56beE9417ae4be3933b24f77b3E29CA30, agentId: 1, allowedCapsMask: 3, maxValuePerCall: 60000000 [6e7], allowedTarget: 0xF62849F9A0B5Bf2913b396098F7c7019b51A820a, allowedRecipient: 0x1D96F2f6BeF1202E4Ce1Ff6Dad0c2CB002861d3e, minOutFloor: 10000000000000000 [1e16], swapAuthVersion: 0, transferAuthVersion: 0, prevHopHash: 0x3d80e1612e16e46133d00b7fd59633ca5ad6b1209512db21343a34223abceed9, deadline: 2000000600 [2e9], signature: 0x49fb4772d339cedfa97ecc6d5a4f3cb0ab35bd90756491f5b6edf3145eb79a58729ae8c1639437f3fa3fed96e4bb9a12eea3cda725d6defeb0b3263526661d2a1b })], ExecutionPermit({ delegationTipHash: 0xc03804d878139ba0fcedcc20183d2d1ca72c6214071efe438991265b00ef86cf, owner: 0x328809Bc894f92807417D2dAD6b7C998c1aFdac6, executor: 0x4AFF9DA56beE9417ae4be3933b24f77b3E29CA30, agentId: 1, capabilityId: 1, target: 0xF62849F9A0B5Bf2913b396098F7c7019b51A820a, calldataHash: 0xc6e483eb860283158ff6e347b8f3efc03a5ba6d35acbc7726923977cbedaa9bc, value: 40000000 [4e7], authVersion: 0, policyVersion: 0, nonce: 17, deadline: 2000000300 [2e9], gatewaySignature: 0x1866e95e91b10fc2ad7a7dfa3752be06b6e713c59efa89a9a3cc0b5cd4fdba1319c619052f16b01218f27ece3a81b6afa1a577a0631d9fb3fde537d92939dd2e1b }), 0x078d3b79000000000000000000000000328809bc894f92807417d2dad6b7c998c1afdac60000000000000000000000001d96f2f6bef1202e4ce1ff6dad0c2cb002861d3e0000000000000000000000000000000000000000000000000000000002625a00)
+    │   ├─ [3000] PRECOMPILES::ecrecover(0xad1f3b4512783a67e8e21ce66731b1647e9a2a75da0efc8e57faf54e789e2a66, 27, 115019818708453426065778084214612668514303023982903865544625937392566349201401, 32921938575328175274825136125204122374855229468081245953747927365977330320640) [staticcall]
+    │   │   └─ ← [Return] 0x328809Bc894f92807417D2dAD6b7C998c1aFdac6
+    │   ├─ [3000] PRECOMPILES::ecrecover(0x69509a0f8f45ac4e650d6365ba9428216628add04f830ccb41e34ed7a5412c20, 27, 33462809679507037418374126579030504492981925146721487871834968402508681550424, 51837365605377292089059254618386036670315063204216949783311762629675838741802) [staticcall]
+    │   │   └─ ← [Return] 0xD745a8A6e07E930411D4a5280aef541968138EC7
+    │   ├─ [3000] PRECOMPILES::ecrecover(0x0e19822b713fbc34d9ee9bd8588ab0266a1b7229fe9cefce24680317049dac81, 27, 11037337423082698630784225244248796881889807789781767624594717226696460581395, 11657829616825193824621261705764420595574758588782135587735039444921685237038) [staticcall]
+    │   │   └─ ← [Return] 0xF90F7fa10A8b7603270B0283863dDF04E518DbE0
+    │   ├─ [8335] Registry::isCurrentController(0, planner: [0xD745a8A6e07E930411D4a5280aef541968138EC7]) [staticcall]
+    │   │   ├─ [2567] IdentityRegistry::ownerOf(0) [staticcall]
+    │   │   │   └─ ← [Return] planner: [0xD745a8A6e07E930411D4a5280aef541968138EC7]
+    │   │   └─ ← [Return] true
+    │   ├─ [2922] Registry::isCapabilityPaused(0, 1) [staticcall]
+    │   │   └─ ← [Return] false
+    │   ├─ [784] Registry::isCapabilityRevoked(alice: [0x328809Bc894f92807417D2dAD6b7C998c1aFdac6], 0, 1) [staticcall]
+    │   │   └─ ← [Return] false
+    │   ├─ [1169] Registry::getCapabilityAuthVersion(alice: [0x328809Bc894f92807417D2dAD6b7C998c1aFdac6], 0, 1) [staticcall]
+    │   │   └─ ← [Return] 0
+    │   ├─ [5835] Registry::isCurrentController(1, executor: [0x4AFF9DA56beE9417ae4be3933b24f77b3E29CA30]) [staticcall]
+    │   │   ├─ [2567] IdentityRegistry::ownerOf(1) [staticcall]
+    │   │   │   └─ ← [Return] executor: [0x4AFF9DA56beE9417ae4be3933b24f77b3E29CA30]
+    │   │   └─ ← [Return] true
+    │   ├─ [2922] Registry::isCapabilityPaused(1, 1) [staticcall]
+    │   │   └─ ← [Return] false
+    │   ├─ [784] Registry::isCapabilityRevoked(alice: [0x328809Bc894f92807417D2dAD6b7C998c1aFdac6], 1, 1) [staticcall]
+    │   │   └─ ← [Return] false
+    │   ├─ [1169] Registry::getCapabilityAuthVersion(alice: [0x328809Bc894f92807417D2dAD6b7C998c1aFdac6], 1, 1) [staticcall]
+    │   │   └─ ← [Return] 0
+    │   ├─ [879] Registry::getPolicyVersion(Vault: [0xF62849F9A0B5Bf2913b396098F7c7019b51A820a]) [staticcall]
+    │   │   └─ ← [Return] 0
+    │   ├─ [27784] Vault::transferOut(alice: [0x328809Bc894f92807417D2dAD6b7C998c1aFdac6], bob: [0x1D96F2f6BeF1202E4Ce1Ff6Dad0c2CB002861d3e], 40000000 [4e7])
+    │   │   ├─ emit TransferExecuted(user: alice: [0x328809Bc894f92807417D2dAD6b7C998c1aFdac6], to: bob: [0x1D96F2f6BeF1202E4Ce1Ff6Dad0c2CB002861d3e], amount: 40000000 [4e7])
+    │   │   └─ ← [Stop]
+    │   ├─ emit PermitExecuted(owner: alice: [0x328809Bc894f92807417D2dAD6b7C998c1aFdac6], agentId: 1, capabilityId: 1, target: Vault: [0xF62849F9A0B5Bf2913b396098F7c7019b51A820a], nonce: 17, value: 40000000 [4e7])
+    │   └─ ← [Return] 0x
+    ├─ [0] VM::assertEq(0, 0) [staticcall]
+    │   └─ ← [Return]
+    ├─ [508] Vault::balanceOf(alice: [0x328809Bc894f92807417D2dAD6b7C998c1aFdac6]) [staticcall]
+    │   └─ ← [Return] 460000000 [4.6e8]
+    ├─ [0] VM::assertEq(460000000 [4.6e8], 460000000 [4.6e8]) [staticcall]
+    │   └─ ← [Return]
+    ├─ [508] Vault::balanceOf(bob: [0x1D96F2f6BeF1202E4Ce1Ff6Dad0c2CB002861d3e]) [staticcall]
+    │   └─ ← [Return] 40000000 [4e7]
+    ├─ [0] VM::assertEq(40000000 [4e7], 40000000 [4e7]) [staticcall]
+    │   └─ ← [Return]
+    ├─ [438] Gateway::usedNonces(alice: [0x328809Bc894f92807417D2dAD6b7C998c1aFdac6], 17) [staticcall]
+    │   └─ ← [Return] true
+    ├─ [0] VM::assertTrue(true) [staticcall]
+    │   └─ ← [Return]
+    ├─ [438] Gateway::usedNonces(alice: [0x328809Bc894f92807417D2dAD6b7C998c1aFdac6], 18) [staticcall]
+    │   └─ ← [Return] false
+    ├─ [0] VM::assertFalse(false) [staticcall]
+    │   └─ ← [Return]
+    ├─ [0] VM::expectEmit(Vault: [0xF62849F9A0B5Bf2913b396098F7c7019b51A820a])
+    │   └─ ← [Return]
+    ├─ emit SwapExecuted(user: alice: [0x328809Bc894f92807417D2dAD6b7C998c1aFdac6], amountIn: 40000000 [4e7], amountOut: 20000000000000000 [2e16])
+    ├─ [0] VM::expectEmit(Gateway: [0x5991A2dF15A8F6A256D3Ec51E99254Cd3fb576A9])
+    │   └─ ← [Return]
+    ├─ emit PermitExecuted(owner: alice: [0x328809Bc894f92807417D2dAD6b7C998c1aFdac6], agentId: 1, capabilityId: 0, target: Vault: [0xF62849F9A0B5Bf2913b396098F7c7019b51A820a], nonce: 18, value: 40000000 [4e7])
+    ├─ [0] VM::prank(executor: [0x4AFF9DA56beE9417ae4be3933b24f77b3E29CA30])
+    │   └─ ← [Return]
+    ├─ [101201] Gateway::executeWithPermit([DelegationHop({ hopIndex: 0, delegator: 0x328809Bc894f92807417D2dAD6b7C998c1aFdac6, delegatee: 0xD745a8A6e07E930411D4a5280aef541968138EC7, agentId: 0, allowedCapsMask: 3, maxValuePerCall: 100000000 [1e8], allowedTarget: 0xF62849F9A0B5Bf2913b396098F7c7019b51A820a, allowedRecipient: 0x1D96F2f6BeF1202E4Ce1Ff6Dad0c2CB002861d3e, minOutFloor: 10000000000000000 [1e16], swapAuthVersion: 0, transferAuthVersion: 0, prevHopHash: 0x0000000000000000000000000000000000000000000000000000000000000000, deadline: 2000001800 [2e9], signature: 0xfe4ae90e0b213c3fb37d366e538da1fd1bf137c9c423a15223948fd22c79fff948c9282a8fc58270ec1090fa1d568a084e1cc5108da60dece73f869416fa85001b }), DelegationHop({ hopIndex: 1, delegator: 0xD745a8A6e07E930411D4a5280aef541968138EC7, delegatee: 0x4AFF9DA56beE9417ae4be3933b24f77b3E29CA30, agentId: 1, allowedCapsMask: 3, maxValuePerCall: 60000000 [6e7], allowedTarget: 0xF62849F9A0B5Bf2913b396098F7c7019b51A820a, allowedRecipient: 0x1D96F2f6BeF1202E4Ce1Ff6Dad0c2CB002861d3e, minOutFloor: 10000000000000000 [1e16], swapAuthVersion: 0, transferAuthVersion: 0, prevHopHash: 0x3d80e1612e16e46133d00b7fd59633ca5ad6b1209512db21343a34223abceed9, deadline: 2000000600 [2e9], signature: 0x49fb4772d339cedfa97ecc6d5a4f3cb0ab35bd90756491f5b6edf3145eb79a58729ae8c1639437f3fa3fed96e4bb9a12eea3cda725d6defeb0b3263526661d2a1b })], ExecutionPermit({ delegationTipHash: 0xc03804d878139ba0fcedcc20183d2d1ca72c6214071efe438991265b00ef86cf, owner: 0x328809Bc894f92807417D2dAD6b7C998c1aFdac6, executor: 0x4AFF9DA56beE9417ae4be3933b24f77b3E29CA30, agentId: 1, capabilityId: 0, target: 0xF62849F9A0B5Bf2913b396098F7c7019b51A820a, calldataHash: 0x78c219c0d776e4c31cc33a1176fc202160184c845968ba59fc447a3de1a2aa7d, value: 40000000 [4e7], authVersion: 0, policyVersion: 0, nonce: 18, deadline: 2000000300 [2e9], gatewaySignature: 0xa57b5979b12fe5d8ec56f56fd274c362c356a4693f8412ae3081571b1a63aa73637fd1dce03efc9b396320d6466943f82d249d24c7acfb0dec83ef7e025b80ec1b }), 0x9f1d0f59000000000000000000000000328809bc894f92807417d2dad6b7c998c1afdac60000000000000000000000000000000000000000000000000000000002625a0000000000000000000000000000000000000000000000000000470de4df820000)
+    │   ├─ [3000] PRECOMPILES::ecrecover(0xad1f3b4512783a67e8e21ce66731b1647e9a2a75da0efc8e57faf54e789e2a66, 27, 115019818708453426065778084214612668514303023982903865544625937392566349201401, 32921938575328175274825136125204122374855229468081245953747927365977330320640) [staticcall]
+    │   │   └─ ← [Return] 0x328809Bc894f92807417D2dAD6b7C998c1aFdac6
+    │   ├─ [3000] PRECOMPILES::ecrecover(0x69509a0f8f45ac4e650d6365ba9428216628add04f830ccb41e34ed7a5412c20, 27, 33462809679507037418374126579030504492981925146721487871834968402508681550424, 51837365605377292089059254618386036670315063204216949783311762629675838741802) [staticcall]
+    │   │   └─ ← [Return] 0xD745a8A6e07E930411D4a5280aef541968138EC7
+    │   ├─ [3000] PRECOMPILES::ecrecover(0x7b48ed8efa128c2532107eb0193256fc57d7e9647c0eab418fb873f1df3cd6eb, 27, 74849559741445086093886017395428398744949818890852097239650818175003204495987, 45004810006760837836928840631826946334627138619060981559550235328019183665388) [staticcall]
+    │   │   └─ ← [Return] 0xF90F7fa10A8b7603270B0283863dDF04E518DbE0
+    │   ├─ [1835] Registry::isCurrentController(0, planner: [0xD745a8A6e07E930411D4a5280aef541968138EC7]) [staticcall]
+    │   │   ├─ [567] IdentityRegistry::ownerOf(0) [staticcall]
+    │   │   │   └─ ← [Return] planner: [0xD745a8A6e07E930411D4a5280aef541968138EC7]
+    │   │   └─ ← [Return] true
+    │   ├─ [2922] Registry::isCapabilityPaused(0, 0) [staticcall]
+    │   │   └─ ← [Return] false
+    │   ├─ [784] Registry::isCapabilityRevoked(alice: [0x328809Bc894f92807417D2dAD6b7C998c1aFdac6], 0, 0) [staticcall]
+    │   │   └─ ← [Return] false
+    │   ├─ [1169] Registry::getCapabilityAuthVersion(alice: [0x328809Bc894f92807417D2dAD6b7C998c1aFdac6], 0, 0) [staticcall]
+    │   │   └─ ← [Return] 0
+    │   ├─ [1835] Registry::isCurrentController(1, executor: [0x4AFF9DA56beE9417ae4be3933b24f77b3E29CA30]) [staticcall]
+    │   │   ├─ [567] IdentityRegistry::ownerOf(1) [staticcall]
+    │   │   │   └─ ← [Return] executor: [0x4AFF9DA56beE9417ae4be3933b24f77b3E29CA30]
+    │   │   └─ ← [Return] true
+    │   ├─ [2922] Registry::isCapabilityPaused(1, 0) [staticcall]
+    │   │   └─ ← [Return] false
+    │   ├─ [784] Registry::isCapabilityRevoked(alice: [0x328809Bc894f92807417D2dAD6b7C998c1aFdac6], 1, 0) [staticcall]
+    │   │   └─ ← [Return] false
+    │   ├─ [1169] Registry::getCapabilityAuthVersion(alice: [0x328809Bc894f92807417D2dAD6b7C998c1aFdac6], 1, 0) [staticcall]
+    │   │   └─ ← [Return] 0
+    │   ├─ [879] Registry::getPolicyVersion(Vault: [0xF62849F9A0B5Bf2913b396098F7c7019b51A820a]) [staticcall]
+    │   │   └─ ← [Return] 0
+    │   ├─ [25072] Vault::swap(alice: [0x328809Bc894f92807417D2dAD6b7C998c1aFdac6], 40000000 [4e7], 20000000000000000 [2e16])
+    │   │   ├─ emit SwapExecuted(user: alice: [0x328809Bc894f92807417D2dAD6b7C998c1aFdac6], amountIn: 40000000 [4e7], amountOut: 20000000000000000 [2e16])
+    │   │   └─ ← [Return] 20000000000000000 [2e16]
+    │   ├─ emit PermitExecuted(owner: alice: [0x328809Bc894f92807417D2dAD6b7C998c1aFdac6], agentId: 1, capabilityId: 0, target: Vault: [0xF62849F9A0B5Bf2913b396098F7c7019b51A820a], nonce: 18, value: 40000000 [4e7])
+    │   └─ ← [Return] 0x00000000000000000000000000000000000000000000000000470de4df820000
+    ├─ [0] VM::assertEq(20000000000000000 [2e16], 20000000000000000 [2e16]) [staticcall]
+    │   └─ ← [Return]
+    ├─ [508] Vault::balanceOf(alice: [0x328809Bc894f92807417D2dAD6b7C998c1aFdac6]) [staticcall]
+    │   └─ ← [Return] 420000000 [4.2e8]
+    ├─ [0] VM::assertEq(420000000 [4.2e8], 420000000 [4.2e8]) [staticcall]
+    │   └─ ← [Return]
+    ├─ [530] Vault::wethBalanceOf(alice: [0x328809Bc894f92807417D2dAD6b7C998c1aFdac6]) [staticcall]
+    │   └─ ← [Return] 20000000000000000 [2e16]
+    ├─ [0] VM::assertEq(20000000000000000 [2e16], 20000000000000000 [2e16]) [staticcall]
+    │   └─ ← [Return]
+    ├─ [508] Vault::balanceOf(bob: [0x1D96F2f6BeF1202E4Ce1Ff6Dad0c2CB002861d3e]) [staticcall]
+    │   └─ ← [Return] 40000000 [4e7]
+    ├─ [0] VM::assertEq(40000000 [4e7], 40000000 [4e7]) [staticcall]
+    │   └─ ← [Return]
+    ├─ [438] Gateway::usedNonces(alice: [0x328809Bc894f92807417D2dAD6b7C998c1aFdac6], 18) [staticcall]
+    │   └─ ← [Return] true
+    ├─ [0] VM::assertTrue(true) [staticcall]
+    │   └─ ← [Return]
+    └─ ← [Return]
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 3.18ms (1.48ms CPU time)
+
+Ran 1 test suite in 4.89ms (3.18ms CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)

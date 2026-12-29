@@ -1,0 +1,142 @@
+M2 | 2026-12-29 | Windows, PowerShell 7.6.9 | Local, offline
+Commands are prefixed with ">". Bracketed exit status lines are recorded by the runner.
+Detailed trace: M2-trace.txt. Test subsets below are included in the full run.
+
+> . ./tools/Use-Foundry.ps1
+> $env:NO_COLOR='1'
+> forge --version
+> solc --version
+> cast --version
+forge Version: 1.7.1
+Commit SHA: 4072e48705af9d93e3c0f6e29e93b5e9a40caed8
+Build Timestamp: 2026-05-08T07:54:39.315067700Z (1778226879)
+Build Profile: dist
+solc, the solidity compiler commandline interface
+Version: 0.8.24+commit.e11b9ed9.Windows.msvc
+cast Version: 1.7.1
+Commit SHA: 4072e48705af9d93e3c0f6e29e93b5e9a40caed8
+Build Timestamp: 2026-05-08T07:54:39.315067700Z (1778226879)
+Build Profile: dist
+> forge fmt --check
+[exit 0]
+
+> forge build --force
+Compiling 62 files with Solc 0.8.24
+Solc 0.8.24 finished in 49.78s
+Compiler run successful!
+[exit 0]
+> forge build
+No files changed, compilation skipped
+[exit 0]
+
+> forge test --match-contract DelegationAndPermitTest -vvv
+No files changed, compilation skipped
+
+Ran 11 tests for test/DelegationAndPermit.t.sol:DelegationAndPermitTest
+[PASS] test_DomainLinksAndAllThreeSignersAgree() (gas: 228733)
+[PASS] test_FourHopsReadEveryIdentityAndCapabilityAtExecution() (gas: 318110)
+[PASS] test_GatewayAndVaultBindingIsReciprocalAndFinal() (gas: 87775)
+[PASS] test_HappyPath_ThreeHopMonotonicNarrowing() (gas: 258548)
+[PASS] test_HappyPath_TwoHopSwapAndTransfer() (gas: 344977)
+[PASS] test_IdenticalConstraintsAndInclusiveTimeAndValueLimits() (gas: 215582)
+[PASS] test_NonzeroVersionsAreIndependentForEveryAgentAndPolicy() (gas: 305399)
+[PASS] test_SameUnconsumedPermitSucceedsAfterFunding() (gas: 412586)
+[PASS] test_SingleHopDirectToExecutor() (gas: 165813)
+[PASS] test_TwoHopSwapFromFreshLedger() (gas: 205891)
+[PASS] test_VaultMinimumOutputFailureRollsBackDebitAndNonce() (gas: 191642)
+Suite result: ok. 11 passed; 0 failed; 0 skipped; finished in 7.52ms (28.10ms CPU time)
+
+Ran 1 test suite in 13.83ms (7.52ms CPU time): 11 tests passed, 0 failed, 0 skipped (11 total tests)
+[exit 0]
+
+> forge test -vvv
+No files changed, compilation skipped
+
+Ran 13 tests for test/Registry.t.sol:RegistryTest
+[PASS] test_AuthorizationEventsAndRepeatedTransitions() (gas: 76452)
+[PASS] test_DeploymentRejectsInvalidRolesOrIdentitySource() (gas: 164600)
+[PASS] test_GuardianUpdatesOnlySelectedTargetAcrossMultiplePolicyChanges() (gas: 112061)
+[PASS] test_OnlyAdminCanManageReviewers() (gas: 65974)
+[PASS] test_OnlyAdminOrGuardianCanUpdateANonzeroPolicyTarget() (gas: 54374)
+[PASS] test_OnlyCurrentOwnerControlsAnActiveAgent() (gas: 80410)
+[PASS] test_OtherAccountsCannotClearAliceRevocation() (gas: 95685)
+[PASS] test_OwnerReauthorizationCannotClearGuardianPause() (gas: 109247)
+[PASS] test_PermanentRevocationCannotBeReversedByAnOwner() (gas: 104179)
+[PASS] test_RevocationIsScopedToOneOwnerAgentAndCapability() (gas: 101846)
+[PASS] test_UnknownIdentityCannotEnterGovernance() (gas: 45206)
+[PASS] test_UnreadableOrMalformedOwnershipNeverEstablishesControl() (gas: 33478)
+[PASS] test_UnsupportedCapabilitiesRejectReadsAndWrites() (gas: 20774)
+Suite result: ok. 13 passed; 0 failed; 0 skipped; finished in 4.12ms (13.27ms CPU time)
+
+Ran 6 tests for test/MockDeFiVault.t.sol:MockDeFiVaultTest
+[PASS] test_ExactRateIncludesOneInputAtom() (gas: 72832)
+[PASS] test_GatewayMustBeAContractPointingBackToThisLedger() (gas: 406804)
+[PASS] test_OnlyInitializerCanSeedAndBindOnce() (gas: 48424)
+[PASS] test_OperationsRequireTheBoundGateway() (gas: 58868)
+[PASS] test_SeedingIsBoundedByTheMaximumPossibleConversion() (gas: 438860)
+[PASS] test_TransferConservesInputAndChecksBalance() (gas: 69796)
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 4.30ms (5.81ms CPU time)
+
+Ran 4 tests for test/PermitHashing.t.sol:PermitHashingTest
+[PASS] test_HopHashesMatchIndependentWalletJsonAndLinkInOrder() (gas: 32537)
+[PASS] test_OneMessageProducesDifferentDigestsAcrossDomains() (gas: 20188)
+[PASS] test_SignatureBytesAreExcludedButSignedFieldsMatter() (gas: 14284)
+[PASS] test_TransferPermitMatchesIndependentWalletJson() (gas: 21347)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 4.51ms (7.70ms CPU time)
+
+Ran 4 tests for test/IdentityInterop.t.sol:IdentityInteropTest
+[PASS] test_ProtocolRevocationSurvivesTransferAndLeavesReferenceNftIntact() (gas: 180969)
+[PASS] test_ReferenceOperatorCanManageIdentityButIsNotController() (gas: 185593)
+[PASS] test_ReferenceRegistrationUsesReturnedIdAndCurrentOwner() (gas: 173511)
+[PASS] test_ReferenceTransferUpdatesControllerWithoutCachedOwnership() (gas: 158789)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 6.92ms (1.35ms CPU time)
+
+Ran 11 tests for test/ReviewRecovery.t.sol:ReviewRecoveryTest
+[PASS] test_ApproverCanReportFailureAndResetTheRound() (gas: 152903)
+[PASS] test_FailureStartsANewRoundAndNeverRecyclesReceiptIds() (gas: 244589)
+[PASS] test_OnlyAuthorizedNonControllerCanReview() (gas: 99641)
+[PASS] test_OnlyGuardianCanPauseAndCannotEraseAValidFirstVote() (gas: 147434)
+[PASS] test_OwnershipChangeRequiresRestartAndExcludesBothControllers() (gas: 275927)
+[PASS] test_PauseAndRecoveryLeaveOtherScopesAndOwnerRevocationIntact() (gas: 245453)
+[PASS] test_PermanentRevocationCannotBeClearedByReviewOrRestart() (gas: 174852)
+[PASS] test_ReceiptIdsAreGlobalAndReviewerVotesAreDistinct() (gas: 235681)
+[PASS] test_RejectsReviewOrRestartOutsideAPause() (gas: 46495)
+[PASS] test_RestoringReviewerStatusCannotReviveAnOldVote() (gas: 204394)
+[PASS] test_ReviewerRemovalInvalidatesFirstVoteAndAllowsRestart() (gas: 227142)
+Suite result: ok. 11 passed; 0 failed; 0 skipped; finished in 8.16ms (8.63ms CPU time)
+
+Ran 11 tests for test/DelegationAndPermit.t.sol:DelegationAndPermitTest
+[PASS] test_DomainLinksAndAllThreeSignersAgree() (gas: 228733)
+[PASS] test_FourHopsReadEveryIdentityAndCapabilityAtExecution() (gas: 318110)
+[PASS] test_GatewayAndVaultBindingIsReciprocalAndFinal() (gas: 87775)
+[PASS] test_HappyPath_ThreeHopMonotonicNarrowing() (gas: 258548)
+[PASS] test_HappyPath_TwoHopSwapAndTransfer() (gas: 344977)
+[PASS] test_IdenticalConstraintsAndInclusiveTimeAndValueLimits() (gas: 215582)
+[PASS] test_NonzeroVersionsAreIndependentForEveryAgentAndPolicy() (gas: 305399)
+[PASS] test_SameUnconsumedPermitSucceedsAfterFunding() (gas: 412586)
+[PASS] test_SingleHopDirectToExecutor() (gas: 165813)
+[PASS] test_TwoHopSwapFromFreshLedger() (gas: 205891)
+[PASS] test_VaultMinimumOutputFailureRollsBackDebitAndNonce() (gas: 191642)
+Suite result: ok. 11 passed; 0 failed; 0 skipped; finished in 9.52ms (26.81ms CPU time)
+
+Ran 1 test for test/GatewayIdentityInterop.t.sol:GatewayIdentityInteropTest
+[PASS] test_ReferenceRegistryBacksBothHopsOfExecutedTransfer() (gas: 219922)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 10.53ms (1.49ms CPU time)
+
+Ran 7 test suites in 27.26ms (48.06ms CPU time): 50 tests passed, 0 failed, 0 skipped (50 total tests)
+[exit 0]
+
+> forge test --match-test test_HappyPath_TwoHopSwapAndTransfer -vvvv
+[full output recorded in M2-trace.txt]
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 3.18ms (1.48ms CPU time)
+
+Ran 1 test suite in 4.89ms (3.18ms CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
+[exit 0]
+
+> pwsh -NoProfile -File ./tools/Verify-M2Signatures.ps1
+0x078d3b79000000000000000000000000328809bc894f92807417d2dad6b7c998c1afdac60000000000000000000000001d96f2f6bef1202e4ce1ff6dad0c2cb002861d3e0000000000000000000000000000000000000000000000000000000002625a00
+0xc6e483eb860283158ff6e347b8f3efc03a5ba6d35acbc7726923977cbedaa9bc
+Validation succeeded. Address 0x328809Bc894f92807417D2dAD6b7C998c1aFdac6 signed this message.
+Validation succeeded. Address 0xD745a8A6e07E930411D4a5280aef541968138EC7 signed this message.
+Validation succeeded. Address 0xF90F7fa10A8b7603270B0283863dDF04E518DbE0 signed this message.
+[exit 0]

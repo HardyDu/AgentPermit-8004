@@ -1,0 +1,16 @@
+# Local dependencies and build products
+/.local/
+/lib/
+/out/
+/cache/
+/broadcast/
+__pycache__/
+*.pyc
+
+# Runtime credentials and machine settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.log

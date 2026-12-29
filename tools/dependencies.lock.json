@@ -1,0 +1,34 @@
+{
+  "anvil": {
+    "version": "1.7.1",
+    "url": "https://registry.npmjs.org/@foundry-rs/anvil-win32-amd64/-/anvil-win32-amd64-1.7.1.tgz",
+    "sha256": "8f625165ad9be03de7c5828d1b1da576e179010b1bc967d70bb84fde2af65ff9"
+  },
+  "cast": {
+    "version": "1.7.1",
+    "url": "https://registry.npmjs.org/@foundry-rs/cast-win32-amd64/-/cast-win32-amd64-1.7.1.tgz",
+    "sha256": "1bddf7fbd30b1ef9e3a5cd8e325b781109bccafdc4b9713f326b8d5e6aa02342"
+  },
+  "forge": {
+    "version": "1.7.1",
+    "url": "https://registry.npmjs.org/@foundry-rs/forge-win32-amd64/-/forge-win32-amd64-1.7.1.tgz",
+    "sha256": "8c7458b767059848374815bfa40708023c9c81d3599eef4f7723f2166396accf"
+  },
+  "solc": {
+    "version": "0.8.24",
+    "url": "https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/windows-amd64/solc-windows-amd64-v0.8.24+commit.e11b9ed9.exe",
+    "sha256": "580ee56b61bbcaad953117e1e4a0874d90e6af5cb4ce4359571d7da25f6620e9"
+  },
+  "forge-std": {
+    "version": "v1.9.7",
+    "commit": "77041d2ce690e692d6e03cc812b57d1ddaa4d505",
+    "url": "https://codeload.github.com/foundry-rs/forge-std/zip/77041d2ce690e692d6e03cc812b57d1ddaa4d505",
+    "sha256": "68207874a8c61d6dcd5c5de9136dd7388f7c53c3f369545e52d1d870823e9878"
+  },
+  "openzeppelin-contracts": {
+    "version": "v5.1.0",
+    "commit": "69c8def5f222ff96f2b5beff05dfba996368aa79",
+    "url": "https://codeload.github.com/OpenZeppelin/openzeppelin-contracts/zip/69c8def5f222ff96f2b5beff05dfba996368aa79",
+    "sha256": "cf206d565755f8bc72858190d243ea7edea99728a5d2819dec4b687e1f4d3671"
+  }
+}

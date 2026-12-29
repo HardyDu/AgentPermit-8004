@@ -33,7 +33,8 @@ jobs:
           forge fmt --check
           forge build
           forge test -vvv
-          forge snapshot --check
+          # Forge splits seeded fuzz inputs across workers. Keep the same campaign on every OS.
+          forge snapshot --threads 4 --check
           FOUNDRY_PROFILE=explore forge test --match-contract PermitGatewayFuzzTest -vv
           python tools/invariant_coverage.py
       - name: Measure mined transaction gas

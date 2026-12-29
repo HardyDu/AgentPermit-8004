@@ -1,0 +1,114 @@
+AgentPermit-8004 | reproduction evidence | selected command output
+Functional revision 9bcf38f4a30817871999bf5c63ec9c0f2aba54d1
+GitHub Actions https://github.com/HardyDu/AgentPermit-8004/actions/runs/52495512338
+See README.md and .github/workflows/verify.yml for commands. Full demo output is in M5-python.txt.
+
+1. Windows x64 | new shallow GitHub clone with no dependencies or build products
+The bootstrap script checked each archive. The venv used pip install --only-binary=:all: -r demo/requirements.txt.
+Gas comparison and evidence verification followed the demo. Each command was required to exit zero.
+9bcf38f4a30817871999bf5c63ec9c0f2aba54d1
+:: bootstrap
+Python 3.13.5
+Downloading forge-std v1.9.7
+forge-std v1.9.7 verified
+Downloading openzeppelin-contracts v5.1.0
+openzeppelin-contracts v5.1.0 verified
+Downloading forge 1.7.1
+Downloading cast 1.7.1
+Downloading anvil 1.7.1
+Downloading solc 0.8.24
+Verified Windows tools. Run: . ./tools/Use-Foundry.ps1
+:: forge install
+:: create fresh venv
+No broken requirements found.
+:: forge fmt --check
+:: forge build
+Compiling 70 files with Solc 0.8.24
+Solc 0.8.24 finished in 155.75s
+Compiler run successful!
+:: forge test -vvv
+No files changed, compilation skipped
+Ran 11 test suites in 4.33s (5.76s CPU time): 97 tests passed, 0 failed, 0 skipped (97 total tests)
+:: forge snapshot --threads 4 --check
+No files changed, compilation skipped
+Ran 11 test suites in 4.51s (10.83s CPU time): 97 tests passed, 0 failed, 0 skipped (97 total tests)
+:: python -m unittest discover -s demo/tests -v
+Ran 32 tests in 1.813s
+OK
+:: python -m demo
+AgentPermit-8004 | offline | Anvil 31337 | reference registry 2.0.0
+All observed results and balance checks passed. Local node stopped.
+Verified all 5 independent scenarios, 22 steps and 16 mined receipts. {'EXECUTED': 5, 'REVERTED': 6, 'DENIED_BEFORE_SIGNATURE': 3, 'SIGNED_ONLY': 3, 'GOVERNANCE': 5}
+transfer 1 hops   142489 gas  delta None
+transfer 2 hops   172626 gas  delta 30137
+transfer 3 hops   203056 gas  delta 30430
+transfer 4 hops   233646 gas  delta 30590
+swap     1 hops   142551 gas  delta None
+swap     2 hops   172713 gas  delta 30162
+swap     3 hops   203107 gas  delta 30394
+swap     4 hops   233698 gas  delta 30591
+All eight signed transactions and gas values match the recorded deployment.
+Rebuilt JSON and HTML match the saved evidence byte for byte.
+Fresh GitHub clone complete; worktree clean.
+
+2. Windows x64 | previously stalled checkout, fast-forwarded to the same revision
+At 838ecf9, Forge exceeded 220 s during deployment. Its log listed 19 pending hashes and no receipts.
+After changing to per-transaction confirmation, these checks passed on the same checkout.
+Ran 11 test suites in 5.05s (6.02s CPU time): 97 tests passed, 0 failed, 0 skipped (97 total tests)
+Ran 11 test suites in 4.45s (5.57s CPU time): 97 tests passed, 0 failed, 0 skipped (97 total tests)
+Ran 32 tests in 2.240s
+Verified all 5 independent scenarios, 22 steps and 16 mined receipts. {'EXECUTED': 5, 'REVERTED': 6, 'DENIED_BEFORE_SIGNATURE': 3, 'SIGNED_ONLY': 3, 'GOVERNANCE': 5}
+All eight signed transactions and gas values match the recorded deployment.
+Rebuilt JSON and HTML match the saved evidence byte for byte.
+Fresh GitHub clone complete; worktree clean.
+
+3. Ubuntu 24.04 | Python 3.12 | CI job 162404044749 | final status success
+The fresh demo ran in a network namespace with only loopback and no route.
+The two final checks covered the rebuilt and the archived reports, respectively.
+No broken requirements found.
+Solc 0.8.24 finished in 118.04s
+Compiler run successful!
+Ran 11 test suites in 6.56s (11.14s CPU time): 97 tests passed, 0 failed, 0 skipped (97 total tests)
+Ran 11 test suites in 4.89s (7.27s CPU time): 97 tests passed, 0 failed, 0 skipped (97 total tests)
+Ran 1 test suite in 3.18s (3.18s CPU time): 4 tests passed, 0 failed, 0 skipped (4 total tests)
+Ran 1 test suite in 3.59s (3.59s CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
+Aggregate across 128 sequences
+All eight signed transactions and gas values match the recorded deployment.
+Ran 32 tests in 1.537s
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+All observed results and balance checks passed. Local node stopped.
+Verified all 5 independent scenarios, 22 steps and 16 mined receipts. {'EXECUTED': 5, 'REVERTED': 6, 'DENIED_BEFORE_SIGNATURE': 3, 'SIGNED_ONLY': 3, 'GOVERNANCE': 5}
+Verified all 5 independent scenarios, 22 steps and 16 mined receipts. {'EXECUTED': 5, 'REVERTED': 6, 'DENIED_BEFORE_SIGNATURE': 3, 'SIGNED_ONLY': 3, 'GOVERNANCE': 5}
+
+4. Windows x64 | independent checks of public test signatures and reference bytecode
+> pwsh -NoProfile -File ./tools/Verify-M2Signatures.ps1
+0x078d3b79000000000000000000000000328809bc894f92807417d2dad6b7c998c1afdac60000000000000000000000001d96f2f6bef1202e4ce1ff6dad0c2cb002861d3e0000000000000000000000000000000000000000000000000000000002625a00
+0xc6e483eb860283158ff6e347b8f3efc03a5ba6d35acbc7726923977cbedaa9bc
+Validation succeeded. Address 0x328809Bc894f92807417D2dAD6b7C998c1aFdac6 signed this message.
+Validation succeeded. Address 0xD745a8A6e07E930411D4a5280aef541968138EC7 signed this message.
+Validation succeeded. Address 0xF90F7fa10A8b7603270B0283863dDF04E518DbE0 signed this message.
+> python tools/interop/rebuild.py --solc $env:FOUNDRY_SOLC
+ERC1967Proxy 690 bytes, SHA-256 37324f01d4e49e553b733201332312e7a2deceb6a7a96b27a0ec59dba0d2ca4f
+HardhatMinimalUUPS 2327 bytes, SHA-256 11c49b2196389c8a5b65aa11f330f340cf375f5db4eced00679fd5bc1874148e
+IdentityRegistryUpgradeable 14688 bytes, SHA-256 d88ee306e473605d957d6fe2ebb67fe57a511069a8c8eedccb7977d5424d895f
+> forge test --match-contract IdentityInteropTest -vvv
+No files changed, compilation skipped
+
+Ran 4 tests for test/IdentityInterop.t.sol:IdentityInteropTest
+[PASS] test_ProtocolRevocationSurvivesTransferAndLeavesReferenceNftIntact() (gas: 180969)
+[PASS] test_ReferenceOperatorCanManageIdentityButIsNotController() (gas: 185593)
+[PASS] test_ReferenceRegistrationUsesReturnedIdAndCurrentOwner() (gas: 173475)
+[PASS] test_ReferenceTransferUpdatesControllerWithoutCachedOwnership() (gas: 158789)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 6.11ms (2.15ms CPU time)
+
+Ran 1 test for test/GatewayIdentityInterop.t.sol:GatewayIdentityInteropTest
+[PASS] test_ReferenceRegistryBacksBothHopsOfExecutedTransfer() (gas: 219922)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 9.11ms (2.11ms CPU time)
+
+Ran 2 test suites in 13.41ms (15.22ms CPU time): 5 tests passed, 0 failed, 0 skipped (5 total tests)
+
+5. SHA-256 of stored evidence (LF text)
+f1ee9db1bc442b37f56ae9ce8c7f05dd55c930b786d8b06ec78a78eaab7d2085  docs/evidence/M5-demo.json
+8d6e644581e00a560c042bc70181526bed0dd7dde3d7dad672e982a764f6d26f  docs/evidence/M5-demo.html
+10034343fa65482e2c2e1e943fc9f996ec1e1554dbb59a27f07f16f26ec170b0  docs/evidence/M4-gas.json
+4862a23aaa93a5a345d61e30e9424f4ad10514e44ded9dec0bf11de11569baa9  .gas-snapshot

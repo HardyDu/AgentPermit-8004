@@ -1,11 +1,20 @@
 > forge fmt --check
 [exit 0]
 > forge build
-Compiling 1 files with Solc 0.8.24
-Solc 0.8.24 finished in 15.43s
-Compiler run successful!
+No files changed, compilation skipped
 > forge test -vvv
 No files changed, compilation skipped
+
+Ran 4 tests for test/IdentityInterop.t.sol:IdentityInteropTest
+[PASS] test_ProtocolRevocationSurvivesTransferAndLeavesReferenceNftIntact() (gas: 180969)
+[PASS] test_ReferenceOperatorCanManageIdentityButIsNotController() (gas: 185593)
+[PASS] test_ReferenceRegistrationUsesReturnedIdAndCurrentOwner() (gas: 173475)
+[PASS] test_ReferenceTransferUpdatesControllerWithoutCachedOwnership() (gas: 158789)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 7.40ms (1.64ms CPU time)
+
+Ran 1 test for test/GatewayIdentityInterop.t.sol:GatewayIdentityInteropTest
+[PASS] test_ReferenceRegistryBacksBothHopsOfExecutedTransfer() (gas: 219922)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 13.19ms (3.55ms CPU time)
 
 Ran 6 tests for test/MockDeFiVault.t.sol:MockDeFiVaultTest
 [PASS] test_ExactRateIncludesOneInputAtom() (gas: 72832)
@@ -14,7 +23,15 @@ Ran 6 tests for test/MockDeFiVault.t.sol:MockDeFiVaultTest
 [PASS] test_OperationsRequireTheBoundGateway() (gas: 58868)
 [PASS] test_SeedingIsBoundedByTheMaximumPossibleConversion() (gas: 438860)
 [PASS] test_TransferConservesInputAndChecksBalance() (gas: 69796)
-Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 5.69ms (3.95ms CPU time)
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 14.67ms (3.23ms CPU time)
+
+Ran 5 tests for test/PermitHashing.t.sol:PermitHashingTest
+[PASS] test_HopHashesMatchIndependentWalletJsonAndLinkInOrder() (gas: 32537)
+[PASS] test_OneMessageProducesDifferentDigestsAcrossDomains() (gas: 20188)
+[PASS] test_SignatureBytesAreExcludedButSignedFieldsMatter() (gas: 14284)
+[PASS] test_TransferPermitMatchesIndependentWalletJson() (gas: 21369)
+[PASS] test_TypeHashesMatchPublishedWireSchema() (gas: 3714)
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 16.76ms (4.66ms CPU time)
 
 Ran 18 tests for test/PermitBoundary.t.sol:PermitBoundaryTest
 [PASS] test_BothOwnersCanConsumeTheSameNumberIndependently() (gas: 271963)
@@ -35,76 +52,7 @@ Ran 18 tests for test/PermitBoundary.t.sol:PermitBoundaryTest
 [PASS] test_WrongSignerForEitherHopAndMalformedSignature() (gas: 320210)
 [PASS] test_ZeroAndFiveHopsFailAtCountCheck() (gas: 146724)
 [PASS] test_ZeroValueRejected() (gas: 136004)
-Suite result: ok. 18 passed; 0 failed; 0 skipped; finished in 6.40ms (23.75ms CPU time)
-
-Ran 11 tests for test/ReviewRecovery.t.sol:ReviewRecoveryTest
-[PASS] test_ApproverCanReportFailureAndResetTheRound() (gas: 152903)
-[PASS] test_FailureStartsANewRoundAndNeverRecyclesReceiptIds() (gas: 244589)
-[PASS] test_OnlyAuthorizedNonControllerCanReview() (gas: 99641)
-[PASS] test_OnlyGuardianCanPauseAndCannotEraseAValidFirstVote() (gas: 147434)
-[PASS] test_OwnershipChangeRequiresRestartAndExcludesBothControllers() (gas: 275927)
-[PASS] test_PauseAndRecoveryLeaveOtherScopesAndOwnerRevocationIntact() (gas: 245453)
-[PASS] test_PermanentRevocationCannotBeClearedByReviewOrRestart() (gas: 174852)
-[PASS] test_ReceiptIdsAreGlobalAndReviewerVotesAreDistinct() (gas: 235681)
-[PASS] test_RejectsReviewOrRestartOutsideAPause() (gas: 46495)
-[PASS] test_RestoringReviewerStatusCannotReviveAnOldVote() (gas: 204394)
-[PASS] test_ReviewerRemovalInvalidatesFirstVoteAndAllowsRestart() (gas: 227142)
-Suite result: ok. 11 passed; 0 failed; 0 skipped; finished in 6.02ms (8.90ms CPU time)
-
-Ran 5 tests for test/PermitHashing.t.sol:PermitHashingTest
-[PASS] test_HopHashesMatchIndependentWalletJsonAndLinkInOrder() (gas: 32537)
-[PASS] test_OneMessageProducesDifferentDigestsAcrossDomains() (gas: 20188)
-[PASS] test_SignatureBytesAreExcludedButSignedFieldsMatter() (gas: 14284)
-[PASS] test_TransferPermitMatchesIndependentWalletJson() (gas: 21369)
-[PASS] test_TypeHashesMatchPublishedWireSchema() (gas: 3714)
-Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 2.63ms (4.36ms CPU time)
-
-Ran 4 tests for test/IdentityInterop.t.sol:IdentityInteropTest
-[PASS] test_ProtocolRevocationSurvivesTransferAndLeavesReferenceNftIntact() (gas: 180969)
-[PASS] test_ReferenceOperatorCanManageIdentityButIsNotController() (gas: 185593)
-[PASS] test_ReferenceRegistrationUsesReturnedIdAndCurrentOwner() (gas: 173475)
-[PASS] test_ReferenceTransferUpdatesControllerWithoutCachedOwnership() (gas: 158789)
-Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 8.94ms (2.99ms CPU time)
-
-Ran 1 test for test/GatewayIdentityInterop.t.sol:GatewayIdentityInteropTest
-[PASS] test_ReferenceRegistryBacksBothHopsOfExecutedTransfer() (gas: 219922)
-Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 18.93ms (4.49ms CPU time)
-
-Ran 12 tests for test/GatewayGovernance.t.sol:GatewayGovernanceTest
-[PASS] test_LastIdentityMoved() (gas: 325525)
-[PASS] test_LastNeedsNewDelegationAfterReauthorization() (gas: 613467)
-[PASS] test_LastPaused() (gas: 346709)
-[PASS] test_LastPermanentlyDisabled() (gas: 318111)
-[PASS] test_LastUserRevoked() (gas: 319970)
-[PASS] test_MiddleIdentityMoved() (gas: 304028)
-[PASS] test_MiddleNeedsNewDelegationAfterReauthorization() (gas: 558599)
-[PASS] test_MiddlePaused() (gas: 325272)
-[PASS] test_MiddlePermanentlyDisabled() (gas: 296389)
-[PASS] test_MiddleUserRevoked() (gas: 298565)
-[PASS] test_PermitVersionMustAlsoMatchLastIdentity() (gas: 175559)
-[PASS] test_ReviewRecoveryCannotRestoreUserRevocation() (gas: 314736)
-Suite result: ok. 12 passed; 0 failed; 0 skipped; finished in 22.98ms (82.18ms CPU time)
-
-Ran 4 tests for test/PermitGatewayFuzz.t.sol:PermitGatewayFuzzTest
-[PASS] testFuzz_AnySingleBitFlipInCalldataReverts(uint16,bool,uint8) (runs: 256, μ: 270587, ~: 262078)
-Logs:
-  Bound result 4
-  Bound result 340
-
-[PASS] testFuzz_DeadlineMonotonicity(uint16,uint16,uint16,uint16) (runs: 256, μ: 275385, ~: 268603)
-[PASS] testFuzz_NarrowingLimitsAlwaysEnforced(uint8,uint8,uint96,uint96,uint96,bool) (runs: 256, μ: 284491, ~: 280702)
-Logs:
-  Bound result 3
-  Bound result 2
-  Bound result 98475391
-  Bound result 93662900
-  Bound result 180171276
-
-[PASS] testFuzz_UniqueNonceCannotReplay(uint256,uint96) (runs: 256, μ: 488110, ~: 487994)
-Logs:
-  Bound result 191
-
-Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 259.18ms (854.92ms CPU time)
+Suite result: ok. 18 passed; 0 failed; 0 skipped; finished in 316.77ms (90.24ms CPU time)
 
 Ran 13 tests for test/Registry.t.sol:RegistryTest
 [PASS] test_AuthorizationEventsAndRepeatedTransitions() (gas: 76452)
@@ -120,7 +68,57 @@ Ran 13 tests for test/Registry.t.sol:RegistryTest
 [PASS] test_UnknownIdentityCannotEnterGovernance() (gas: 45206)
 [PASS] test_UnreadableOrMalformedOwnershipNeverEstablishesControl() (gas: 33478)
 [PASS] test_UnsupportedCapabilitiesRejectReadsAndWrites() (gas: 20774)
-Suite result: ok. 13 passed; 0 failed; 0 skipped; finished in 258.88ms (10.41ms CPU time)
+Suite result: ok. 13 passed; 0 failed; 0 skipped; finished in 318.24ms (5.86ms CPU time)
+
+Ran 4 tests for test/PermitGatewayFuzz.t.sol:PermitGatewayFuzzTest
+[PASS] testFuzz_AnySingleBitFlipInCalldataReverts(uint16,bool,uint8) (runs: 256, μ: 270704, ~: 262152)
+Logs:
+  Bound result 2
+  Bound result 168
+
+[PASS] testFuzz_DeadlineMonotonicity(uint16,uint16,uint16,uint16) (runs: 256, μ: 275825, ~: 277422)
+[PASS] testFuzz_NarrowingLimitsAlwaysEnforced(uint8,uint8,uint96,uint96,uint96,bool) (runs: 256, μ: 284063, ~: 280585)
+Logs:
+  Bound result 2
+  Bound result 3
+  Bound result 187654168
+  Bound result 119778022
+  Bound result 146974211
+
+[PASS] testFuzz_UniqueNonceCannotReplay(uint256,uint96) (runs: 256, μ: 488153, ~: 488240)
+Logs:
+  Bound result 3020
+
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 321.32ms (969.43ms CPU time)
+
+Ran 11 tests for test/ReviewRecovery.t.sol:ReviewRecoveryTest
+[PASS] test_ApproverCanReportFailureAndResetTheRound() (gas: 152903)
+[PASS] test_FailureStartsANewRoundAndNeverRecyclesReceiptIds() (gas: 244589)
+[PASS] test_OnlyAuthorizedNonControllerCanReview() (gas: 99641)
+[PASS] test_OnlyGuardianCanPauseAndCannotEraseAValidFirstVote() (gas: 147434)
+[PASS] test_OwnershipChangeRequiresRestartAndExcludesBothControllers() (gas: 275927)
+[PASS] test_PauseAndRecoveryLeaveOtherScopesAndOwnerRevocationIntact() (gas: 245453)
+[PASS] test_PermanentRevocationCannotBeClearedByReviewOrRestart() (gas: 174852)
+[PASS] test_ReceiptIdsAreGlobalAndReviewerVotesAreDistinct() (gas: 235681)
+[PASS] test_RejectsReviewOrRestartOutsideAPause() (gas: 46495)
+[PASS] test_RestoringReviewerStatusCannotReviveAnOldVote() (gas: 204394)
+[PASS] test_ReviewerRemovalInvalidatesFirstVoteAndAllowsRestart() (gas: 227142)
+Suite result: ok. 11 passed; 0 failed; 0 skipped; finished in 321.64ms (8.17ms CPU time)
+
+Ran 12 tests for test/GatewayGovernance.t.sol:GatewayGovernanceTest
+[PASS] test_LastIdentityMoved() (gas: 325525)
+[PASS] test_LastNeedsNewDelegationAfterReauthorization() (gas: 613467)
+[PASS] test_LastPaused() (gas: 346709)
+[PASS] test_LastPermanentlyDisabled() (gas: 318111)
+[PASS] test_LastUserRevoked() (gas: 319970)
+[PASS] test_MiddleIdentityMoved() (gas: 304028)
+[PASS] test_MiddleNeedsNewDelegationAfterReauthorization() (gas: 558599)
+[PASS] test_MiddlePaused() (gas: 325272)
+[PASS] test_MiddlePermanentlyDisabled() (gas: 296389)
+[PASS] test_MiddleUserRevoked() (gas: 298565)
+[PASS] test_PermitVersionMustAlsoMatchLastIdentity() (gas: 175559)
+[PASS] test_ReviewRecoveryCannotRestoreUserRevocation() (gas: 314736)
+Suite result: ok. 12 passed; 0 failed; 0 skipped; finished in 322.70ms (64.08ms CPU time)
 
 Ran 21 tests for test/DelegationAndPermit.t.sol:DelegationAndPermitTest
 [PASS] test_DomainLinksAndAllThreeSignersAgree() (gas: 228991)
@@ -144,7 +142,7 @@ Ran 21 tests for test/DelegationAndPermit.t.sol:DelegationAndPermitTest
 [PASS] test_SingleHopDirectToExecutor() (gas: 166022)
 [PASS] test_TwoHopSwapFromFreshLedger() (gas: 206089)
 [PASS] test_VaultMinimumOutputFailureRollsBackDebitAndNonce() (gas: 191796)
-Suite result: ok. 21 passed; 0 failed; 0 skipped; finished in 260.05ms (100.77ms CPU time)
+Suite result: ok. 21 passed; 0 failed; 0 skipped; finished in 322.77ms (93.70ms CPU time)
 
 Ran 2 tests for test/PermitGatewayInvariant.t.sol:PermitGatewayInvariantTest
 [PASS] invariant_LedgerAndAuthorityMatchIndependentModel() (runs: 128, calls: 4096, reverts: 0)
@@ -192,24 +190,23 @@ Logs:
   recoveries: 1
   shutdowns: 1
 
-Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 2.80s (2.82s CPU time)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 4.20s (4.21s CPU time)
 
-Ran 11 test suites in 2.81s (3.65s CPU time): 97 tests passed, 0 failed, 0 skipped (97 total tests)
+Ran 11 test suites in 4.20s (6.17s CPU time): 97 tests passed, 0 failed, 0 skipped (97 total tests)
 
-> forge snapshot
-Ran 11 test suites in 2.78s (3.37s CPU time): 97 tests passed, 0 failed, 0 skipped (97 total tests)
+> forge snapshot --threads 4 --snap .local/verification-snapshot
+Ran 11 test suites in 4.23s (13.69s CPU time): 97 tests passed, 0 failed, 0 skipped (97 total tests)
+[SHA-256 identical to .gas-snapshot: 4862A23AAA93A5A345D61E30E9424F4AD10514E44DED9DEC0BF11DE11569BAA9]
+> forge snapshot --threads 4 --check
+Ran 11 test suites in 3.51s (5.88s CPU time): 97 tests passed, 0 failed, 0 skipped (97 total tests)
 [exit 0]
-> forge snapshot --check
-Ran 11 test suites in 2.25s (3.69s CPU time): 97 tests passed, 0 failed, 0 skipped (97 total tests)
-[exit 0]
 
-> python tools/invariant_coverage.py
-[aggregate section of a separate, single-threaded run]
+> python tools/invariant_coverage.py (aggregate from a separate single-threaded run)
 Aggregate across 128 sequences
-  successes: 346
-  denials: 260
+  successes: 347
+  denials: 259
   rollbacks: 556
-  replays: 346
+  replays: 347
   toggles: 279
   pauses: 131
   failed_reviews: 157
@@ -217,7 +214,33 @@ Aggregate across 128 sequences
   recoveries: 54
   shutdowns: 109
 
-> python -m demo.gas (two clean deployments)
+> FOUNDRY_PROFILE=explore forge test --match-contract PermitGatewayFuzzTest -vv
+No files changed, compilation skipped
+
+Ran 4 tests for test/PermitGatewayFuzz.t.sol:PermitGatewayFuzzTest
+[PASS] testFuzz_AnySingleBitFlipInCalldataReverts(uint16,bool,uint8) (runs: 512, μ: 271274, ~: 262005)
+Logs:
+  Bound result 4
+  Bound result 48
+
+[PASS] testFuzz_DeadlineMonotonicity(uint16,uint16,uint16,uint16) (runs: 512, μ: 275133, ~: 268603)
+[PASS] testFuzz_NarrowingLimitsAlwaysEnforced(uint8,uint8,uint96,uint96,uint96,bool) (runs: 512, μ: 284327, ~: 280641)
+Logs:
+  Bound result 1
+  Bound result 2
+  Bound result 154829732
+  Bound result 20000002
+  Bound result 20000001
+
+[PASS] testFuzz_UniqueNonceCannotReplay(uint256,uint96) (runs: 512, μ: 488116, ~: 488068)
+Logs:
+  Bound result 9221
+
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 451.98ms (1.69s CPU time)
+
+Ran 1 test suite in 454.12ms (451.98ms CPU time): 4 tests passed, 0 failed, 0 skipped (4 total tests)
+
+> python -m demo.gas (two initial clean deployments)
 transfer 1 hops   142489 gas  delta None
 transfer 2 hops   172626 gas  delta 30137
 transfer 3 hops   203056 gas  delta 30430
@@ -235,3 +258,14 @@ swap     2 hops   172713 gas  delta 30162
 swap     3 hops   203107 gas  delta 30394
 swap     4 hops   233698 gas  delta 30591
 8/8 gas and transaction hashes reproduced
+
+> python -m demo.gas --output .local/serial-gas.json --check docs/evidence/M4-gas.json
+transfer 1 hops   142489 gas  delta None
+transfer 2 hops   172626 gas  delta 30137
+transfer 3 hops   203056 gas  delta 30430
+transfer 4 hops   233646 gas  delta 30590
+swap     1 hops   142551 gas  delta None
+swap     2 hops   172713 gas  delta 30162
+swap     3 hops   203107 gas  delta 30394
+swap     4 hops   233698 gas  delta 30591
+All eight signed transactions and gas values match the recorded deployment.

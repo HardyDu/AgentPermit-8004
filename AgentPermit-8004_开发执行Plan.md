@@ -1,6 +1,6 @@
 # AgentPermit-8004｜开发、验收与学习计划
 
-> **版本 3.0 · 负责人已授权完成全部工程并写入 GitHub**
+> **版本 3.1 · M1 至 M5 工程已交付 · GitHub 私有仓库**
 >
 > [M1 验收报告](docs/M1-验收报告.md) · [学习笔记](docs/learning/M1-身份与权限.md) · [测试输出](docs/evidence/M1-forge.txt)
 >
@@ -8,11 +8,17 @@
 >
 > [M3 验收报告](docs/M3-验收报告.md) · [授权边界学习笔记](docs/learning/M3-从回滚读懂授权边界.md) · [测试与轨迹](docs/evidence/M3-forge.txt)
 >
+> [M4 验收报告](docs/M4-验收报告.md) · [随机测试与 Gas](docs/learning/M4-随机测试与交易成本.md) · [交易测量](docs/evidence/M4-gas.json)
+>
+> [M5 验收报告](docs/M5-验收报告.md) · [演示与回执](docs/learning/M5-从提案到交易回执.md) · [从零走读与 90 秒提纲](docs/learning/从零走读AgentPermit.md)
+>
+> [GitHub 仓库](https://github.com/HardyDu/AgentPermit-8004) · [英文首页](README.md) · [架构说明](docs/ARCHITECTURE.md) · [中文回执页](docs/evidence/M5-demo.html)
+>
 > 本文是开发和验收的依据。M2 后负责人授权一次完成 M3 至 M5，分阶段验证并统一交付，写入自己的 GitHub。未指定公开可见性，先使用私有仓库。历史阶段报告保留当时的工程状态。
 
 ## 1. 我们要交付什么
 
-**求职目标**　做一个面向 Web3 实习招聘的开源作品。面试官可以在本地复现一次成功交易和两种不同的拒绝，并从交易回执、余额与测试代码核实项目的安全主张。
+**求职目标**　做一个面向 Web3 实习招聘、可在确认许可后公开的作品。面试官可以在本地复现一次成功交易和两种不同的拒绝，并从交易回执、余额与测试代码核实项目的安全主张。
 
 **学习目标**　项目负责人能从一笔熟悉的 Swap 出发，独立解释谁有权花钱、谁签了什么、合约检查了什么，以及交易为什么成功或回滚。每个阶段都安排中文讲解、短练习和一道面试题。
 
@@ -20,7 +26,7 @@
 
 ### 1.1 用一笔交易理解项目
 
-Alice 在本地模拟金库里有 500 个记账单位。她允许 Planner（规划者，Agent #101）在 30 分钟内单笔最多操作 100 个单位，可以兑换或转账，转账只能给 Bob。Planner 将这两项能力委派给 Executor（执行者，Agent #202），把上限降至 60，期限缩至 10 分钟。以下场景各自从相同的初始状态开始，互不复用许可。
+Alice 在本地模拟金库里有 500 个记账单位。她允许 Planner（规划者，Agent #101）在 30 分钟内单笔最多操作 100 个单位，可以兑换或转账，转账只能给 Bob。Planner 将这两项能力委派给 Executor（执行者，Agent #202），把上限降至 60，期限缩至 10 分钟。下表各场景独立恢复初始快照。示意身份 #101 和 #202 在 M5 参考注册表中的实际编号分别是 0 和 1。
 
 初读时先记住三个词。**委派（Delegation）**规定可以做哪些事。**执行许可（Permit）**只批准其中一笔具体操作。**许可编号（nonce）**让网关记住这笔许可是否已成功用过，它与发交易的钱包账户 nonce 分开记录。
 
@@ -191,7 +197,7 @@ ERC-8004 的身份注册表基于 ERC-721。完整身份由链、注册表地址
 - **演示**　Python 3.10+，使用轻量依赖与本地链通信。安装好工具和依赖后，默认路径断网可用，无需付费 API Key。真实模型依赖单独安装。
 - **语言**　公开合约注释、错误名称、测试名称、README 和架构文档使用专业英文。开发计划、教学讲解和阶段复盘使用中文，首次引入术语时保留英文名称。
 
-以下为目标结构，括号表示主要交付阶段。目录仅作规划，按阶段创建。
+以下列出实际交付的主要目录，括号表示主要交付阶段。
 
 ```text
 AgentPermit-8004/
@@ -205,16 +211,18 @@ AgentPermit-8004/
 │   ├── ExecutionPermitGateway.sol                               (M2)
 │   └── mocks/MockIdentityRegistry.sol · MockDeFiVault.sol        (M1–M2)
 ├── test/
-│   ├── Registry.t.sol · IdentityInterop.t.sol                    (M1)
+│   ├── Registry.t.sol · IdentityInterop.t.sol · ReviewRecovery.t.sol (M1)
 │   ├── BaseTest.t.sol · DelegationAndPermit.t.sol                (M2–M3)
 │   ├── PermitHashing.t.sol · MockDeFiVault.t.sol                 (M2)
-│   ├── GatewayIdentityInterop.t.sol · helpers/ · fixtures/        (M1–M2)
+│   ├── GatewayIdentityInterop.t.sol · helpers/ · fixtures/        (M1–M3)
+│   ├── GatewayGovernance.t.sol · PermitBoundary.t.sol             (M3)
 │   └── PermitGatewayFuzz.t.sol · PermitGatewayInvariant.t.sol     (M4)
 ├── script/DeployLocal.s.sol · .gas-snapshot                      (M4)
-├── .github/workflows/ci.yml                                     (M4–M5)
+├── .github/workflows/verify.yml                                 (M4–M5)
 ├── demo/                                                        (M5)
-│   ├── prompt_injection_sim.py · policy.py · signer.py
-│   └── fixtures/ · providers/ · tests/ · 依赖清单
+│   ├── __main__.py · policy.py · signer.py · protocol.py
+│   ├── local.py · gas.py · receipts.py · scenarios.py · viewer.py
+│   └── fixtures/ · providers/ · tests/ · requirements.txt
 ├── README.md · docs/ARCHITECTURE.md                             (M5)
 └── docs/learning/                                               (逐阶段)
 ```
@@ -236,8 +244,8 @@ AgentPermit-8004/
 | M1 | 身份接入、治理与互操作 | 谁拥有身份，谁有权动用资金 | 28 项测试通过，已获准进入 M2 |
 | M2 | 多跳签名、网关、金库 | 一笔交易从签名到执行的完整过程 | 新增 22 项，全量 50 项通过，已获准继续 |
 | M3 | 安全边界与回归测试 | 哪一条规则导致拒绝，如何证明 | 新增 40 项，全量 90 项通过 |
-| M4 | Fuzz、不变量、Gas、持续集成 | 测试覆盖范围和多跳成本 | 未开始 |
-| M5 | 离线与真实模型演示、英文文档 | 现场演示、解释取舍与局限 | 未开始 |
+| M4 | Fuzz、不变量、Gas、持续集成 | 测试覆盖范围和多跳成本 | 97 项通过，8 组交易 Gas 实测，CI 通过 |
+| M5 | 离线演示、可选模型适配器、英文文档 | 现场演示、解释取舍与局限 | 32 项 Python 测试、5 组场景通过。真实模型推理 NOT TESTED |
 
 ### M1　Foundry 工程、身份接入与治理
 
@@ -312,7 +320,7 @@ AgentPermit-8004/
 
 **不变量**　从每项 128 轮、每轮最多 32 步开始，记录实际参数。用独立状态模型跟踪授权、暂停、复核、执行和失败回滚的连续操作。始终核对同一许可不会重复扣账、被撤销或吊销的权限不能执行、复核门槛未满足时不能恢复、无关能力的版本不被改变。报告成功执行次数及各类状态转换覆盖，排除所有调用都被拒绝造成的虚假通过。失败时保存可复现的随机种子与最短已知序列。
 
-**Gas 与 CI**　运行 `forge fmt --check`、`forge build`、`forge test -vvv`、`forge snapshot`，生成 `.gas-snapshot` 并纳入回归比较。另从 Anvil 成功交易回执中读取 `gasUsed`，固定编译器、优化参数、链配置、业务输入与初始存储条件，比较 1–4 跳的兑换和转账。把整笔交易的 Gas 用量与测试函数快照分栏展示。CI 执行格式、构建、测试及快照检查，不依赖模型密钥。M5 增加 Python 策略测试与离线演示检查。
+**Gas 与 CI**　运行 `forge fmt --check`、`forge build`、`forge test -vvv`、`forge snapshot --threads 4`，生成 `.gas-snapshot`，使用 `forge snapshot --threads 4 --check` 比较。另从 Anvil 成功交易回执中读取 `gasUsed`，固定编译器、优化参数、链配置、业务输入与初始存储条件，比较 1–4 跳的兑换和转账。把整笔交易的 Gas 用量与测试函数快照分栏展示。CI 执行格式、构建、测试及快照检查，不依赖模型密钥。M5 增加 Python 策略测试与离线演示检查。
 
 **中文教学**　比较一个固定用例、一次随机输入与一串连续操作。读取实测表，算出每增加一跳的 Gas 差值，结合身份查询和签名校验解释变化。
 
@@ -360,4 +368,4 @@ AgentPermit-8004/
 
 验收项分别使用 `PASS`（证据满足要求）、`PARTIAL`（部分完成）、`FAIL`（结果不符合预期）、`NOT TESTED`（未验证）、`BLOCKED`（有明确阻塞）。没有运行过的检查不填通过。确认完成后更新第 5 节的进度表。
 
-**当前阶段**　M3 工程检查已通过，正在执行 M4。
+**当前阶段**　M1–M5 已完成本地演示版交付。仓库为私有，真实模型推理与公网部署未执行。面向具体活动的报名和投递尚未进行。复验入口见 [M5 报告](docs/M5-验收报告.md)。

@@ -1,0 +1,195 @@
+> forge test --match-contract DelegationAndPermitTest -vvv
+No files changed, compilation skipped
+
+Ran 21 tests for test/DelegationAndPermit.t.sol:DelegationAndPermitTest
+[PASS] test_DomainLinksAndAllThreeSignersAgree() (gas: 228991)
+[PASS] test_FourHopsReadEveryIdentityAndCapabilityAtExecution() (gas: 318352)
+[PASS] test_GatewayAndVaultBindingIsReciprocalAndFinal() (gas: 87941)
+[PASS] test_HappyPath_ThreeHopMonotonicNarrowing() (gas: 258816)
+[PASS] test_HappyPath_TwoHopSwapAndTransfer() (gas: 345197)
+[PASS] test_IdenticalConstraintsAndInclusiveTimeAndValueLimits() (gas: 216129)
+[PASS] test_LocalizedPause_IsolatesOneCapabilityAndRecoversAfterConsecutiveReviews() (gas: 653086)
+[PASS] test_NonzeroVersionsAreIndependentForEveryAgentAndPolicy() (gas: 305661)
+[PASS] test_PartialRevocation_BlocksTransferWhileKeepingSwapAlive() (gas: 311341)
+[PASS] test_Revert_CrossHopPrivilegeEscalation() (gas: 535176)
+[PASS] test_Revert_ExpiredHopOrPermit() (gas: 202495)
+[PASS] test_Revert_PermitReplayAttack() (gas: 282072)
+[PASS] test_Revert_PolicyVersionMismatch() (gas: 327905)
+[PASS] test_Revert_PromptInjection_ExceedsValueCap() (gas: 263610)
+[PASS] test_Revert_PromptInjection_TamperedRecipientCalldata() (gas: 258407)
+[PASS] test_Revert_ReentrancyAttack() (gas: 3711421)
+[PASS] test_Revert_RevokedAgentCannotRecover() (gas: 347276)
+[PASS] test_SameUnconsumedPermitSucceedsAfterFunding() (gas: 412997)
+[PASS] test_SingleHopDirectToExecutor() (gas: 166022)
+[PASS] test_TwoHopSwapFromFreshLedger() (gas: 206089)
+[PASS] test_VaultMinimumOutputFailureRollsBackDebitAndNonce() (gas: 191796)
+Suite result: ok. 21 passed; 0 failed; 0 skipped; finished in 7.19ms (63.54ms CPU time)
+
+Ran 1 test suite in 15.19ms (7.19ms CPU time): 21 tests passed, 0 failed, 0 skipped (21 total tests)
+> forge test -vvv
+Compiling 1 files with Solc 0.8.24
+Solc 0.8.24 finished in 14.73s
+Compiler run successful!
+
+Ran 11 tests for test/ReviewRecovery.t.sol:ReviewRecoveryTest
+[PASS] test_ApproverCanReportFailureAndResetTheRound() (gas: 152903)
+[PASS] test_FailureStartsANewRoundAndNeverRecyclesReceiptIds() (gas: 244589)
+[PASS] test_OnlyAuthorizedNonControllerCanReview() (gas: 99641)
+[PASS] test_OnlyGuardianCanPauseAndCannotEraseAValidFirstVote() (gas: 147434)
+[PASS] test_OwnershipChangeRequiresRestartAndExcludesBothControllers() (gas: 275927)
+[PASS] test_PauseAndRecoveryLeaveOtherScopesAndOwnerRevocationIntact() (gas: 245453)
+[PASS] test_PermanentRevocationCannotBeClearedByReviewOrRestart() (gas: 174852)
+[PASS] test_ReceiptIdsAreGlobalAndReviewerVotesAreDistinct() (gas: 235681)
+[PASS] test_RejectsReviewOrRestartOutsideAPause() (gas: 46495)
+[PASS] test_RestoringReviewerStatusCannotReviveAnOldVote() (gas: 204394)
+[PASS] test_ReviewerRemovalInvalidatesFirstVoteAndAllowsRestart() (gas: 227142)
+Suite result: ok. 11 passed; 0 failed; 0 skipped; finished in 13.42ms (5.40ms CPU time)
+
+Ran 4 tests for test/PermitHashing.t.sol:PermitHashingTest
+[PASS] test_HopHashesMatchIndependentWalletJsonAndLinkInOrder() (gas: 32537)
+[PASS] test_OneMessageProducesDifferentDigestsAcrossDomains() (gas: 20188)
+[PASS] test_SignatureBytesAreExcludedButSignedFieldsMatter() (gas: 14284)
+[PASS] test_TransferPermitMatchesIndependentWalletJson() (gas: 21347)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 17.06ms (30.19ms CPU time)
+
+Ran 4 tests for test/IdentityInterop.t.sol:IdentityInteropTest
+[PASS] test_ProtocolRevocationSurvivesTransferAndLeavesReferenceNftIntact() (gas: 180969)
+[PASS] test_ReferenceOperatorCanManageIdentityButIsNotController() (gas: 185593)
+[PASS] test_ReferenceRegistrationUsesReturnedIdAndCurrentOwner() (gas: 173511)
+[PASS] test_ReferenceTransferUpdatesControllerWithoutCachedOwnership() (gas: 158789)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 22.19ms (1.67ms CPU time)
+
+Ran 1 test for test/GatewayIdentityInterop.t.sol:GatewayIdentityInteropTest
+[PASS] test_ReferenceRegistryBacksBothHopsOfExecutedTransfer() (gas: 219922)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 22.99ms (1.64ms CPU time)
+
+Ran 13 tests for test/Registry.t.sol:RegistryTest
+[PASS] test_AuthorizationEventsAndRepeatedTransitions() (gas: 76452)
+[PASS] test_DeploymentRejectsInvalidRolesOrIdentitySource() (gas: 164600)
+[PASS] test_GuardianUpdatesOnlySelectedTargetAcrossMultiplePolicyChanges() (gas: 112061)
+[PASS] test_OnlyAdminCanManageReviewers() (gas: 65974)
+[PASS] test_OnlyAdminOrGuardianCanUpdateANonzeroPolicyTarget() (gas: 54374)
+[PASS] test_OnlyCurrentOwnerControlsAnActiveAgent() (gas: 80410)
+[PASS] test_OtherAccountsCannotClearAliceRevocation() (gas: 95685)
+[PASS] test_OwnerReauthorizationCannotClearGuardianPause() (gas: 109247)
+[PASS] test_PermanentRevocationCannotBeReversedByAnOwner() (gas: 104179)
+[PASS] test_RevocationIsScopedToOneOwnerAgentAndCapability() (gas: 101846)
+[PASS] test_UnknownIdentityCannotEnterGovernance() (gas: 45206)
+[PASS] test_UnreadableOrMalformedOwnershipNeverEstablishesControl() (gas: 33478)
+[PASS] test_UnsupportedCapabilitiesRejectReadsAndWrites() (gas: 20774)
+Suite result: ok. 13 passed; 0 failed; 0 skipped; finished in 24.05ms (25.25ms CPU time)
+
+Ran 21 tests for test/DelegationAndPermit.t.sol:DelegationAndPermitTest
+[PASS] test_DomainLinksAndAllThreeSignersAgree() (gas: 228991)
+[PASS] test_FourHopsReadEveryIdentityAndCapabilityAtExecution() (gas: 318352)
+[PASS] test_GatewayAndVaultBindingIsReciprocalAndFinal() (gas: 87941)
+[PASS] test_HappyPath_ThreeHopMonotonicNarrowing() (gas: 258816)
+[PASS] test_HappyPath_TwoHopSwapAndTransfer() (gas: 345197)
+[PASS] test_IdenticalConstraintsAndInclusiveTimeAndValueLimits() (gas: 216129)
+[PASS] test_LocalizedPause_IsolatesOneCapabilityAndRecoversAfterConsecutiveReviews() (gas: 653086)
+[PASS] test_NonzeroVersionsAreIndependentForEveryAgentAndPolicy() (gas: 305661)
+[PASS] test_PartialRevocation_BlocksTransferWhileKeepingSwapAlive() (gas: 311341)
+[PASS] test_Revert_CrossHopPrivilegeEscalation() (gas: 535176)
+[PASS] test_Revert_ExpiredHopOrPermit() (gas: 202495)
+[PASS] test_Revert_PermitReplayAttack() (gas: 282072)
+[PASS] test_Revert_PolicyVersionMismatch() (gas: 327905)
+[PASS] test_Revert_PromptInjection_ExceedsValueCap() (gas: 263610)
+[PASS] test_Revert_PromptInjection_TamperedRecipientCalldata() (gas: 258407)
+[PASS] test_Revert_ReentrancyAttack() (gas: 3711421)
+[PASS] test_Revert_RevokedAgentCannotRecover() (gas: 347276)
+[PASS] test_SameUnconsumedPermitSucceedsAfterFunding() (gas: 412997)
+[PASS] test_SingleHopDirectToExecutor() (gas: 166022)
+[PASS] test_TwoHopSwapFromFreshLedger() (gas: 206089)
+[PASS] test_VaultMinimumOutputFailureRollsBackDebitAndNonce() (gas: 191796)
+Suite result: ok. 21 passed; 0 failed; 0 skipped; finished in 24.59ms (100.33ms CPU time)
+
+Ran 6 tests for test/MockDeFiVault.t.sol:MockDeFiVaultTest
+[PASS] test_ExactRateIncludesOneInputAtom() (gas: 72832)
+[PASS] test_GatewayMustBeAContractPointingBackToThisLedger() (gas: 406804)
+[PASS] test_OnlyInitializerCanSeedAndBindOnce() (gas: 48424)
+[PASS] test_OperationsRequireTheBoundGateway() (gas: 58868)
+[PASS] test_SeedingIsBoundedByTheMaximumPossibleConversion() (gas: 438860)
+[PASS] test_TransferConservesInputAndChecksBalance() (gas: 69796)
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 24.80ms (1.87ms CPU time)
+
+Ran 12 tests for test/GatewayGovernance.t.sol:GatewayGovernanceTest
+[PASS] test_LastIdentityMoved() (gas: 325525)
+[PASS] test_LastNeedsNewDelegationAfterReauthorization() (gas: 613467)
+[PASS] test_LastPaused() (gas: 346709)
+[PASS] test_LastPermanentlyDisabled() (gas: 318111)
+[PASS] test_LastUserRevoked() (gas: 319970)
+[PASS] test_MiddleIdentityMoved() (gas: 304028)
+[PASS] test_MiddleNeedsNewDelegationAfterReauthorization() (gas: 558599)
+[PASS] test_MiddlePaused() (gas: 325272)
+[PASS] test_MiddlePermanentlyDisabled() (gas: 296389)
+[PASS] test_MiddleUserRevoked() (gas: 298565)
+[PASS] test_PermitVersionMustAlsoMatchLastIdentity() (gas: 175559)
+[PASS] test_ReviewRecoveryCannotRestoreUserRevocation() (gas: 314736)
+Suite result: ok. 12 passed; 0 failed; 0 skipped; finished in 24.59ms (32.10ms CPU time)
+
+Ran 18 tests for test/PermitBoundary.t.sol:PermitBoundaryTest
+[PASS] test_BothOwnersCanConsumeTheSameNumberIndependently() (gas: 271963)
+[PASS] test_ExecutorBoundToCallerAndFinalDelegatee() (gas: 182386)
+[PASS] test_GrantRequiresPositiveLimitSupportedMaskAndRecipient() (gas: 259677)
+[PASS] test_IndexAndParentCommitmentAreBound() (gas: 199901)
+[PASS] test_NativeValueRejectedBeforeExecution() (gas: 238076)
+[PASS] test_OtherChainSignaturesDoNotValidateForDelegationOrPermit() (gas: 191782)
+[PASS] test_OtherGatewayInDomainIsRejected() (gas: 145704)
+[PASS] test_PermitBindsTipLastIdTargetAndExpiry() (gas: 302606)
+[PASS] test_SignedCallRequiresExactlyThreeCanonicalWords() (gas: 382522)
+[PASS] test_SignedSelectorsMustMatchCapability() (gas: 303243)
+[PASS] test_SignedSwapWrongOwnerAmountOrMinimum() (gas: 302636)
+[PASS] test_SignedTransferWrongOwnerRecipientOrAmount() (gas: 302389)
+[PASS] test_UnapprovedAmountBelowCapStillChangesTheCallHash() (gas: 317065)
+[PASS] test_UnknownReservedOrMissingCapability() (gas: 210103)
+[PASS] test_WrongRootOrBrokenDelegatorOrRepeatedAgentRejected() (gas: 211009)
+[PASS] test_WrongSignerForEitherHopAndMalformedSignature() (gas: 320210)
+[PASS] test_ZeroAndFiveHopsFailAtCountCheck() (gas: 146724)
+[PASS] test_ZeroValueRejected() (gas: 136004)
+Suite result: ok. 18 passed; 0 failed; 0 skipped; finished in 24.60ms (50.62ms CPU time)
+
+Ran 9 test suites in 48.88ms (198.30ms CPU time): 90 tests passed, 0 failed, 0 skipped (90 total tests)
+
+> forge test --match-test test_UnapprovedAmountBelowCapStillChangesTheCallHash -vvvv
+[excerpt: balances, nonce, errors and successful call]
+Ran 1 test for test/PermitBoundary.t.sol:PermitBoundaryTest
+[PASS] test_UnapprovedAmountBelowCapStillChangesTheCallHash() (gas: 317065)
+    ├─ [2508] Vault::balanceOf(alice: [0x328809Bc894f92807417D2dAD6b7C998c1aFdac6]) [staticcall]
+    │   └─ ← [Return] 500000000 [5e8]
+    ├─ [2508] Vault::balanceOf(bob: [0x1D96F2f6BeF1202E4Ce1Ff6Dad0c2CB002861d3e]) [staticcall]
+    │   └─ ← [Return] 0
+    ├─ [2508] Vault::balanceOf(outsider: [0x6AB133Ce3481A06313b4e0B1bb810BCD670853a4]) [staticcall]
+    │   └─ ← [Return] 0
+    ├─ [2438] Gateway::usedNonces(alice: [0x328809Bc894f92807417D2dAD6b7C998c1aFdac6], 60) [staticcall]
+    │   └─ ← [Return] false
+    │   └─ ← [Revert] CalldataHashMismatch()
+    ├─ [508] Vault::balanceOf(alice: [0x328809Bc894f92807417D2dAD6b7C998c1aFdac6]) [staticcall]
+    │   └─ ← [Return] 500000000 [5e8]
+    ├─ [508] Vault::balanceOf(bob: [0x1D96F2f6BeF1202E4Ce1Ff6Dad0c2CB002861d3e]) [staticcall]
+    │   └─ ← [Return] 0
+    ├─ [508] Vault::balanceOf(outsider: [0x6AB133Ce3481A06313b4e0B1bb810BCD670853a4]) [staticcall]
+    │   └─ ← [Return] 0
+    ├─ [438] Gateway::usedNonces(alice: [0x328809Bc894f92807417D2dAD6b7C998c1aFdac6], 60) [staticcall]
+    │   └─ ← [Return] false
+    ├─ [508] Vault::balanceOf(alice: [0x328809Bc894f92807417D2dAD6b7C998c1aFdac6]) [staticcall]
+    │   └─ ← [Return] 500000000 [5e8]
+    ├─ [508] Vault::balanceOf(bob: [0x1D96F2f6BeF1202E4Ce1Ff6Dad0c2CB002861d3e]) [staticcall]
+    │   └─ ← [Return] 0
+    ├─ [508] Vault::balanceOf(outsider: [0x6AB133Ce3481A06313b4e0B1bb810BCD670853a4]) [staticcall]
+    │   └─ ← [Return] 0
+    ├─ [438] Gateway::usedNonces(alice: [0x328809Bc894f92807417D2dAD6b7C998c1aFdac6], 60) [staticcall]
+    │   └─ ← [Return] false
+    │   └─ ← [Revert] InvalidPermitSignature()
+    ├─ [508] Vault::balanceOf(alice: [0x328809Bc894f92807417D2dAD6b7C998c1aFdac6]) [staticcall]
+    │   └─ ← [Return] 500000000 [5e8]
+    ├─ [508] Vault::balanceOf(bob: [0x1D96F2f6BeF1202E4Ce1Ff6Dad0c2CB002861d3e]) [staticcall]
+    │   └─ ← [Return] 0
+    ├─ [508] Vault::balanceOf(outsider: [0x6AB133Ce3481A06313b4e0B1bb810BCD670853a4]) [staticcall]
+    │   └─ ← [Return] 0
+    ├─ [438] Gateway::usedNonces(alice: [0x328809Bc894f92807417D2dAD6b7C998c1aFdac6], 60) [staticcall]
+    │   └─ ← [Return] false
+    │   ├─ [27784] Vault::transferOut(alice: [0x328809Bc894f92807417D2dAD6b7C998c1aFdac6], bob: [0x1D96F2f6BeF1202E4Ce1Ff6Dad0c2CB002861d3e], 40000000 [4e7])
+    ├─ [508] Vault::balanceOf(bob: [0x1D96F2f6BeF1202E4Ce1Ff6Dad0c2CB002861d3e]) [staticcall]
+    │   └─ ← [Return] 40000000 [4e7]
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 4.09ms (2.19ms CPU time)
+Ran 1 test suite in 6.35ms (4.09ms CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
